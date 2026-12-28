@@ -53,15 +53,15 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;bo
 .ends{display:flex;justify-content:space-between;font-family:var(--fell);font-style:italic;font-size:18px;color:var(--mute);margin-bottom:10px}
 .nums{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .num{aspect-ratio:1;font-family:var(--fell);font-size:clamp(27px,7.4vw,38px);line-height:1}
-.cta,.dbtn{display:flex;align-items:center;justify-content:center;width:100%;max-width:660px;min-height:58px;margin:26px auto 0;padding:0 20px;background:var(--tan);border:1px solid var(--ink);color:var(--ink);font-weight:600;font-size:17px;text-decoration:none;transition:background .15s}
+.cta,.dbtn{display:flex;align-items:center;justify-content:center;width:100%;max-width:660px;min-height:58px;margin:26px auto 0;padding:0 20px;background:var(--tan);border:1px solid var(--ink);color:var(--ink);font-weight:600;font-size:17px;text-decoration:none;text-align:center;transition:background .15s}
 .cta:hover,.dbtn:hover{background:#FFA763}.cta:active{transform:translateY(1px)}
 .hint{min-height:24px;text-align:center;font-size:15px;margin-top:10px}
 
-.land{padding-top:36px}
+.land{padding-top:52px}
 .wrap:has(.land){padding-bottom:28px}
 .hero{font-size:clamp(46px,12.6vw,86px);line-height:.99;letter-spacing:-.022em}.hero em{display:block}
-.sexes{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:600px;margin:28px auto 0}
-.sex{min-height:140px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-family:var(--fell);font-size:25px;line-height:1.2}
+.sexes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:660px;margin:28px auto 0}
+.sex{min-height:140px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-family:var(--fell);font-size:clamp(21px,5.8vw,25px);line-height:1.2}
 .foot{text-align:center;margin-top:24px;font-size:14.5px;color:var(--mute);line-height:1.75}
 .lk{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;color:var(--ink);padding:2px 0}
 .foot .sm{font-family:var(--fell);font-size:14px;letter-spacing:.09em;text-transform:uppercase;margin:12px 0 0}
@@ -69,14 +69,10 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;bo
 .strip{height:clamp(120px,12.5vw,240px);background-size:cover;background-position:100% 100%;margin-top:8px;border-top:1px solid var(--ink)}
 
 .card{border:1px solid var(--rule2);background:#fff;padding:26px 24px;box-shadow:0 1px 2px rgba(22,21,20,.06),0 10px 22px -12px rgba(22,21,20,.2)}
-.big{font-family:var(--fell);font-size:clamp(74px,20vw,104px);line-height:.9;letter-spacing:-.03em}
 .card hr{border:0;border-top:1px solid var(--rule);margin:20px 0 16px}
 .stars{color:#C2601A;letter-spacing:2px;font-size:15px}
 .quote{font-family:var(--fell);font-style:italic;font-size:24px;line-height:1.32;margin:6px 0 10px}
 .src{font-size:14px;color:var(--mute)}
-.lead{font-family:var(--fell);font-size:21px;line-height:1.38;margin:26px auto 0;max-width:660px;text-align:left}
-.lead::first-letter{font-size:74px;float:left;line-height:.76;padding:8px 9px 0 0}
-.arch{font-family:var(--fell);font-style:italic;font-size:19px;text-align:right;max-width:660px;margin:12px auto 0}
 
 .ring{width:164px;height:164px;margin:26px auto 24px;position:relative;display:grid;place-items:center}
 .ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
@@ -125,6 +121,10 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;bo
 .dict h3{font-family:var(--fell);font-weight:400;font-size:clamp(42px,11vw,62px);line-height:1;letter-spacing:-.02em}
 .dict small{display:block;font-family:var(--fell);font-style:italic;font-size:19px;margin:8px 0 18px;color:#4c4a40}
 .dict p{font-family:var(--fell);font-size:23px;line-height:1.36}
+.vid{display:block;width:100%;aspect-ratio:16/9;border:1px solid var(--ink);background:var(--ink) center/cover}
+.slot{position:relative;display:flex;align-items:center;padding:0 24px}.slot div{background:var(--paper);padding:18px 24px 20px}.slot small{display:block;font-family:var(--fell);font-size:14px;letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}
+.slot b{font-family:var(--fell);font-weight:400;font-size:clamp(28px,7.4vw,40px);line-height:1.05}.slot b em{display:block}.slot span{position:absolute;right:12px;bottom:12px;background:var(--butter);font-size:13px;padding:4px 9px}
+.cap{font-family:var(--fell);font-style:italic;font-size:19px;color:var(--mute);margin-top:12px;text-align:center}
 .chal{background:var(--ink);color:var(--paper);padding:24px;margin-top:24px}.chal span{font-family:var(--fell);font-size:14px;letter-spacing:.09em;text-transform:uppercase;color:var(--tan2)}
 .chal h4{font-family:var(--fell);font-weight:400;font-size:32px;line-height:1.15;margin:4px 0 6px}.chal p{font-size:16px;color:#d9d6d0}
 .radar{width:100%;max-width:470px;margin:0 auto;display:block}
@@ -142,7 +142,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;bo
 .tk1{background-size:cover;background-position:center;padding:26px 24px 22px;border-bottom:1px dashed var(--ink)}
 .tk1 div{font-family:var(--fell);font-size:78px;line-height:.86;letter-spacing:-.03em}.tk1 em{font-family:var(--fell);font-size:25px}
 .tk2{padding:20px 24px 24px}.tk2 h4{font-family:var(--fell);font-weight:400;font-size:28px;line-height:1.2}.tk2 p{font-size:15.5px;color:var(--mute);margin-top:4px}.tk2 .cta{margin-top:16px}
-.days{display:grid}.day{display:grid;grid-template-columns:112px 1fr;gap:16px;padding:17px 0;border-top:1px solid var(--rule)}.day:last-child{border-bottom:1px solid var(--rule)}
+.days{display:grid}.day{display:grid;gap:4px;padding:17px 0;border-top:1px solid var(--rule)}.day:last-child{border-bottom:1px solid var(--rule)}
 .day b{font-family:var(--fell);font-weight:400;font-style:italic;font-size:21px;line-height:1.35}.day p{font-size:16.5px;line-height:1.55}
 .revs{display:grid;gap:14px}.revs div{padding:24px 24px 22px;box-shadow:0 8px 16px -10px rgba(22,21,20,.3)}
 .rate{font-size:16px;color:var(--mute);margin:10px 0 22px}
@@ -171,6 +171,18 @@ details p{padding:0 40px 20px 0;color:var(--mute);font-size:16.5px;max-width:720
 .dbtn{margin-top:16px;min-height:54px}
 .toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);color:var(--paper);font-size:15px;line-height:1.4;padding:11px 18px;z-index:60;width:max-content;max-width:calc(100% - 32px);text-align:center}
 .demo .testtag{display:block}.testtag{display:none}
+
+/* type pages and guides */
+.nav{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 22px;padding:12px 0;border-bottom:1px solid var(--rule);width:min(1040px,calc(100% - 40px));margin:0 auto;font-family:var(--fell);font-size:19px}
+.nav a{text-decoration:none;color:var(--mute);padding:6px 0}.nav a[aria-current]{color:var(--ink);font-style:italic;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}.nav a:hover{color:var(--ink)}
+.phero{padding:48px 0 44px;text-align:center}.phero .hero em{display:inline}.phero .sub{margin-left:auto;margin-right:auto}.phero .cta{max-width:400px}
+.sample{max-width:470px;margin:0 auto}.links a{display:flex;justify-content:space-between;gap:16px;padding:16px 0;border-top:1px solid var(--rule);font-family:var(--fell);font-size:24px;line-height:1.25;text-decoration:none}.links a:last-child{border-bottom:1px solid var(--rule)}.links a:hover{font-style:italic}
+.final{text-align:center;padding:8px 0 56px}.final .cta{max-width:400px}
+.art{width:min(700px,calc(100% - 40px));margin:0 auto;padding:44px 0 20px}.art h1{font-family:var(--fell);font-weight:400;font-size:clamp(42px,11vw,68px);line-height:1.02;letter-spacing:-.02em;text-wrap:balance}
+.art .by{color:var(--mute);font-size:15px;margin:16px 0 24px}.art h2{font-family:var(--fell);font-weight:400;font-size:clamp(29px,7.6vw,37px);line-height:1.12;margin:44px 0 12px;padding-top:18px;border-top:1px solid var(--rule)}
+.art p,.art li{font-size:17.5px;line-height:1.65}.art p+p{margin-top:14px}.art ul{padding-left:20px}.art li+li{margin-top:8px}.art .short{background:var(--butter);padding:22px 24px}.art .short p{font-family:var(--fell);font-size:22px;line-height:1.4}
+.art .cta{max-width:none}.art .srcs{font-size:15px;color:var(--mute)}.art .srcs li{font-size:15px}
+.pair{display:grid;grid-template-columns:1fr 1.3fr;gap:6px 18px;padding:14px 0;border-top:1px solid var(--rule)}.pair:last-of-type{border-bottom:1px solid var(--rule)}.pair em{font-family:var(--fell);font-size:21px;line-height:1.3}.pair span{font-size:16.5px}
 
 @media(min-width:768px){
  .screen{text-align:center}.sub{margin-left:auto;margin-right:auto}.choices{grid-template-columns:1fr 1fr}.box{margin-top:32px}
@@ -208,7 +220,9 @@ const CONFIG = {
   ],
   extraQuestions: true,              // false = the original 24 only
   loaderMs: 9500,
-  typeGap: 15,                       // points between the two sides before one type wins
+  typeGap: 11,                       // within 10 points of each other = Combined
+  /* One video per type. Put the file next to index.html and write its name, or paste a YouTube/Vimeo embed link. */
+  videos: { Inattentive: '', Hyperactive: '', Combined: '' },
   bands: [['Mild', 0], ['Moderate', 38], ['High', 60], ['Critical', 80]],
   /* EMAIL COLLECTION. Paste the "action" URL of a Mailchimp embedded form here to go live.
      The audience needs these merge fields: FNAME, QTYPE, QSCORE, QLEVEL. Empty = test mode, nothing is sent. */
@@ -222,7 +236,6 @@ const ME = ['Not me', 'Very much me'];
 const INTRO = [
   { id: 'sex', kind: 'landing' },
   { id: 'age', kind: 'one', label: 'About you', q: 'How old are you?', sub: 'ADHD can look different from one life stage to the next, so this helps us read your answers.', opts: ['Under 18', '18 to 25', '26 to 35', '36 to 45', '46 to 55', '56 or older'] },
-  { id: 'proof', kind: 'proof' },
   { id: 'diag', kind: 'one', label: 'Your background', q: 'Have you been diagnosed with ADHD?', sub: 'Any answer is fine. Plenty of people go years without anyone spotting it, <em>adults most of all.</em>', opts: ['Yes, by a doctor', 'Self-diagnosed', 'I think I might have it', 'Not sure yet'] },
   { id: 'signs', kind: 'many', label: 'Symptom check', q: 'Do any of these sound like you?', sub: 'Pick all that fit. You can\'t get this wrong.', opts: [
       ['Boring tasks are hard to stick with', 'I', 'Consistency'], ['My thoughts race and won\'t settle', 'H', 'Energy'],
@@ -270,14 +283,23 @@ const QUESTIONS = [
   { kind: 'scale', q: 'How often do you lose everyday things like keys, phone or wallet?', ends: ['Never', 'All the time'], side: 'I', axis: 'Organising' }
 ].filter(q => CONFIG.extraQuestions || !q.extra).map((s, i) => ({ ...s, id: 'q' + (i + 1), n: i + 1 }));
 const OUTRO = [
-  { id: 'coach', kind: 'coach' }, { id: 'pre', kind: 'pre' }, { id: 'load', kind: 'loader' },
+  { id: 'pre', kind: 'pre' }, { id: 'load', kind: 'loader' },
   { id: 'last', kind: 'one', label: 'Last question', q: 'What feels <em>most true</em> right now?', opts: ['I\'ve lived with this long enough and want something that works.', 'I\'m still working out if ADHD is what\'s going on.'] },
   { id: 'name', kind: 'name' }, { id: 'email', kind: 'email' }
 ];
 const TYPES = {
-  Inattentive: { def: 'Here in the room, elsewhere in the mind.', line: 'The quieter side of ADHD: focus that slips away.', mail: 'Mostly the quiet side: <b>hard to focus</b> and <b>hard to keep track</b>.', shows: ['You read the page. None of it stays.', 'The plan was clear this morning. Now it\'s gone.', 'People think you\'re not listening. You were trying.'] },
-  Hyperactive: { def: 'Always moving, even when sitting down.', line: 'The restless side of ADHD: a motor that keeps running.', mail: 'Mostly the restless side: <b>hard to slow down</b> and <b>hard to wait</b>.', shows: ['Sitting still takes real effort.', 'The words are out before you\'ve decided to say them.', 'Your body is tired and your head isn\'t.'] },
-  Combined: { def: 'Both at once: a mind that wanders and won\'t sit still.', line: 'A bit of both: focus that slips and a mind that won\'t sit down.', mail: 'Both sides at once: <b>hard to focus</b> and <b>hard to slow down</b>.', shows: ['The dull task waits all day and you feel bad about it.', 'It\'s bedtime and your brain has other plans.', 'You set the reminder, still missed it, then blamed yourself.'] }
+  Inattentive: { page: 'inattentive-adhd-test.html', guide: 'inattentive-adhd-in-adults.html', def: 'Here in the room, elsewhere in the mind.',
+    line: 'The quieter side of ADHD: focus that slips away.', mail: 'Mostly the quiet side: <b>hard to focus</b> and <b>hard to keep track</b>.',
+    shows: [['You read the page. None of it stays.', 'Focus'], ['The plan was clear this morning. Now it\'s gone.', 'Organising'], ['You\'ll do it in a minute. It\'s been a week.', 'Consistency'], ['You\'re still replaying the thing you forgot. Everyone else moved on.', 'Emotions'], ['You look calm. Inside, twelve tabs are open.', 'Energy'], ['You say yes, then find out what you agreed to.', 'Impulses']],
+    plan: [['Day 1: Catch it', 'Say it out loud the second you think of it. Tasks, names, promises. Thine writes it down so you don\'t have to hold it.'], ['Day 2: Read it back', 'Pick one conversation that mattered and read the notes. See what you would have missed.'], ['Day 3: Close one loop', 'Ask Thine what you promised people this week. Do one of them. Just one.']] },
+  Hyperactive: { page: 'hyperactive-adhd-test.html', guide: 'hyperactive-adhd-in-adults.html', def: 'Always moving, even when sitting down.',
+    line: 'The restless side of ADHD: a motor that keeps running.', mail: 'Mostly the restless side: <b>hard to slow down</b> and <b>hard to wait</b>.',
+    shows: [['Sitting still takes real effort.', 'Energy'], ['The words are out before you\'ve decided to say them.', 'Impulses'], ['A slow queue can ruin your whole mood.', 'Emotions'], ['You finish other people\'s sentences, and not always correctly.', 'Focus'], ['A new hobby is thrilling for about nine days.', 'Consistency'], ['You move so fast that small things fall off the back.', 'Organising']],
+    plan: [['Day 1: Let it out', 'Go for a walk and talk. Everything in your head, in any order. Thine writes it down while you move.'], ['Day 2: Wait a beat', 'Before you say yes or buy it, say "I\'ll answer tomorrow" out loud. Tomorrow it\'s in your notes.'], ['Day 3: Pick one', 'Read back what you said on day 1. Choose the one idea worth doing. Let the rest wait.']] },
+  Combined: { page: 'combined-type-adhd-test.html', guide: 'combined-type-adhd.html', def: 'Both at once: a mind that wanders and won\'t sit still.',
+    line: 'A bit of both: focus that slips and a mind that won\'t sit down.', mail: 'Both sides at once: <b>hard to focus</b> and <b>hard to slow down</b>.',
+    shows: [['The dull task waits all day and you feel bad about it.', 'Consistency'], ['It\'s bedtime and your brain has other plans.', 'Energy'], ['You set the reminder, still missed it, then blamed yourself.', 'Organising'], ['Three hours on a hobby, easy. Ten minutes on a form, impossible.', 'Focus'], ['You jump in to help, then remember you\'re already late.', 'Impulses'], ['A small comment at lunch is still playing at midnight.', 'Emotions']],
+    plan: [['Day 1: Empty your head', 'Say every open task out loud, big or tiny. Thine writes the list so your brain can stop looping it.'], ['Day 2: Pick one', 'Read the list once. Choose the one thing that would feel best to finish. Ignore the rest today.'], ['Day 3: Finish it and tell someone', 'Finish that one thing. Then ask Thine what you promised people this week, and reply to one of them.']] }
 };
 const AXES = {
   Focus: { t: 'Holding focus', p: 'Attention goes where it wants, not where you point it.', s: ['Deep focus on what you love.', 'The upside of tuning out what bores you.', 'eye'] },
@@ -342,15 +364,13 @@ const head = s => `${s.label ? `<div class="lbl">${s.label}</div>` : ''}<h1 clas
 const label = o => Array.isArray(o) ? o[0] : o;
 
 const VIEW = {
-  landing: () => `<div class="lbl">${count} questions · ${mins} minutes · Free</div><h1 class="hero">What type of ADHD <em>do I have?</em></h1><p class="sub">Get a clearer picture of how your brain works.</p>
-    <div class="sexes">${[['Female', '<circle cx="12" cy="8.500" r="5.500"/><path d="M12 14v8M8.500 18.500h7"/>'], ['Male', '<circle cx="10" cy="14" r="6"/><path d="M14.500 9.500 20 4M15 3.500h5.500V9"/>']].map(([t, p], i) => `<button class="sex ${A.sex === i ? 'on' : ''}" data-i="${i}"><span>${ic(p)}</span>${t}</button>`).join('')}</div>
+  landing: () => `<h1 class="hero">What type of ADHD <em>do I have?</em></h1><p class="sub">Get a clearer picture of how your brain works.</p>
+    <div class="sexes">${[['Female', '<circle cx="12" cy="8.500" r="5.500"/><path d="M12 14v8M8.500 18.500h7"/>'], ['Male', '<circle cx="10" cy="14" r="6"/><path d="M14.500 9.500 20 4M15 3.500h5.500V9"/>'], ['Others', '<circle cx="12" cy="12" r="5"/><path d="M12 7V2M12 22v-5M16 9.500l4-3M4 6.500l4 3"/>']].map(([t, p], i) => `<button class="sex ${A.sex === i ? 'on' : ''}" data-i="${i}"><span>${ic(p)}</span>${t}</button>`).join('')}</div>
     <div class="foot"><button class="lk" id="share">Know someone this sounds like? Share the quiz</button><br>By continuing you agree to the <a class="lk" href="https://www.thine.com/terms-and-conditions" target="_blank" rel="noopener">Terms</a> and <a class="lk" href="https://www.thine.com/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a><br><a class="lk" href="mailto:support@thine.com">Contact us</a>
-    <p class="sm">Learn about each type</p><div class="row">${Object.keys(TYPES).map(t => `<button class="lk" data-type="${t}">${t}</button>`).join('')}</div><p class="sm" style="letter-spacing:0;text-transform:none;font-family:inherit;margin-top:14px">A self-check, not a diagnosis.</p></div>`,
+    <p class="sm">Learn about each type</p><div class="row">${Object.keys(TYPES).map(t => `<a class="lk" href="${TYPES[t].page}">${t}</a>`).join('')}</div><p class="sm" style="letter-spacing:0;text-transform:none;font-family:inherit;margin-top:14px">A self-check, not a diagnosis.</p></div>`,
   one: s => `${head(s)}<div class="box choices">${s.opts.map((o, i) => `<button class="opt ${A[s.id] === i ? 'on' : ''}" aria-pressed="${A[s.id] === i}" data-i="${i}"><span class="d"></span><span>${label(o)}</span></button>`).join('')}</div>`,
   many: s => `${head(s)}<div class="box choices">${s.opts.map((o, i) => `<button class="opt m ${(A[s.id] || []).includes(i) ? 'on' : ''}" role="checkbox" aria-checked="${(A[s.id] || []).includes(i)}" data-i="${i}"><span class="d"></span><span>${label(o)}</span></button>`).join('')}</div><button class="cta" id="next">Continue</button><p class="hint" role="status"></p>`,
   scale: s => `${head(s)}<div class="box"><div class="ends"><span>${s.ends[0]}</span><span>${s.ends[1]}</span></div><div class="nums">${[1, 2, 3, 4, 5].map(v => `<button class="num ${A[s.id] === v ? 'on' : ''}" aria-pressed="${A[s.id] === v}" aria-label="${v} of 5" data-v="${v}">${v}</button>`).join('')}</div></div>`,
-  proof: () => `<div class="card"><div class="big">${CONFIG.rating.score}</div><p style="font-size:18px;margin-top:12px">${CONFIG.rating.line}</p><hr>${review(0)}</div><button class="cta" id="next">Continue</button>`,
-  coach: () => `<div class="lbl">A note from Thine</div><h1 class="h">Nobody handed you <em>the instructions.</em></h1><p class="lead">Most advice for busy minds asks you to remember more: another list, another planner, another alarm. We think it should go the other way. You talk, you live your day, and something else keeps hold of the details. You were never meant to carry all of it alone.</p><p class="arch">thine, yours, archaic</p><button class="cta" id="next">Continue</button>`,
   pre: () => `<div class="lbl">Before your results</div><h1 class="h">You've been bending to fit a world made for other brains. <em>That wears you out.</em></h1><p class="sub">It takes a lot more effort than people around you see.</p><button class="cta" id="next">See my results</button>`,
   loader: () => `<div class="lbl">Reading your answers</div><h1 class="h">Building your ADHD profile...</h1><div class="ring"><svg viewBox="0 0 154 154"><circle cx="77" cy="77" r="70" fill="none" stroke="rgba(22,21,20,.16)" stroke-width="2"/><circle id="arc" cx="77" cy="77" r="70" fill="none" stroke="#F89248" stroke-width="9" stroke-dasharray="439.800" stroke-dashoffset="439.800"/></svg><div><strong id="pct">0%</strong><small>analysed</small></div></div><div class="track" ><b id="lb" style="width:0;transition:none"></b></div>
     <ul class="tasks">${['Going through your answers', 'Finding your pattern', 'Scoring each area', 'Matching your type', 'Getting your results ready'].map(t => `<li><i>${svg.tick}</i>${t}</li>`).join('')}</ul><div class="card">${review(1)}</div>`,
@@ -363,7 +383,6 @@ const cont = (s, r) => $('#next', r).onclick = next;
 const BIND = {
   landing: (s, r) => {
     $$('.sex', r).forEach(b => b.onclick = () => { if (busy) return; A.sex = +b.dataset.i; b.classList.add('on'); later(120); });
-    $$('[data-type]', r).forEach(b => b.onclick = () => { const t = b.dataset.type; dialog(`<h3>${t}</h3><p style="margin-top:12px">${TYPES[t].line}</p><ul class="shows">${TYPES[t].shows.map(x => `<li>${x}</li>`).join('')}</ul>`, t); });
     $('#share', r).onclick = async () => { try { if (navigator.share) await navigator.share({ title: document.title, url: location.href }); else { await navigator.clipboard.writeText(location.href); toast('Link copied'); } } catch (e) { if (e.name !== 'AbortError') toast('Copy the link from your address bar'); } };
   },
   one: (s, r) => $$('.opt', r).forEach(b => b.onclick = () => { if (busy) return; A[s.id] = +b.dataset.i; $$('.opt', r).forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); later(280); }),
@@ -378,7 +397,7 @@ const BIND = {
     paint();
     $('#next', r).onclick = () => { if (!s.optional && !(A[s.id] || []).length) { $('.hint', r).textContent = 'Pick at least one to carry on.'; return; } next(); };
   },
-  proof: cont, coach: cont, pre: cont,
+  pre: cont,
   loader: (s, r) => {
     const run = loaderRun, t0 = performance.now(), dur = still ? 1200 : CONFIG.loaderMs, li = $$('.tasks li', r);
     const tick = t => {
@@ -430,24 +449,31 @@ function radar(ax) {
 const sec = (n, t, body) => `<section class="sec reveal"><div class="sh"><span>${t}</span><i>${n}</i></div>${body}</section>`;
 const bg = k => `style="background-image:url(${ART[k]})"`;
 const app = t => `<a class="cta" href="${CONFIG.appLink}" target="_blank" rel="noopener">${t}</a>`;
-const PLAN = [['Days 1 to 3', 'Say it out loud the second you think of it. Tasks, names, promises. Let Thine hold them so your head doesn\'t have to.'], ['Days 4 to 7', 'Pick one time a day to read your notes. Same time, five minutes, then stop.'], ['Days 8 to 11', 'Go after your toughest area. Change one small thing and leave the rest alone.'], ['Days 12 to 14', 'Ask Thine what you promised people this week. Close two of them. Then retake this quiz.']];
+/* three bullets that match this person's own highest areas */
+const picks = T => { const seen = new Set(); return [...T.shows].sort((a, b) => R.ax[b[1]] - R.ax[a[1]]).filter(s => !seen.has(s[1]) && seen.add(s[1])).slice(0, 3).map(s => s[0]); };
+function video(t) {
+  const v = CONFIG.videos[t], T = TYPES[t], cap = `<p class="cap">What the ${t} type looks like day to day</p>`;
+  if (v) return `<div>${/^https?:.*(youtube|vimeo)/.test(v) ? `<iframe class="vid" src="${esc(v)}" title="The ${t} type, explained" allow="fullscreen; picture-in-picture" loading="lazy"></iframe>` : `<video class="vid" src="${esc(v)}" controls playsinline preload="metadata"></video>`}${cap}</div>`;
+  if (LIVE) return `<div class="dict"><h3>${t.toLowerCase()}</h3><small>adj., of a mind</small><p>${T.def}</p></div>`;
+  return `<div><div class="vid slot" ${bg('hero')}><div><small>Your result</small><b>${t} <em>type</em></b></div><span>Video goes here</span></div>${cap}</div>`;
+}
 let R = null;
 function finish() {
   R = score(); const T = TYPES[R.type], nm = esc(A.name), top = AXES[R.order[0]], col = ['#D7F1FA', '#9BC8D6', '#3CA7C9', '#228AAC'], tint = ['var(--sky)', 'var(--memo)', 'var(--lilac)'];
   document.body.style.backgroundColor = TINT[0];
-  $('#results').innerHTML = `<div class="rhero"><header class="top">${HEAD}</header><div class="in rgrid"><div><div class="lbl">Your results</div><h1 class="rh" tabindex="-1"><b>${nm}</b>, you're the <em>${R.type} type.</em></h1><a class="golong" href="#offer"><span>See my 14-day plan</span>${svg.down}</a><p class="disc">A self-check, not a diagnosis. Only a clinician can diagnose ADHD.</p></div>
+  $('#results').innerHTML = `<div class="rhero"><header class="top">${HEAD}</header><div class="in rgrid"><div><div class="lbl">Your results</div><h1 class="rh" tabindex="-1"><b>${nm}</b>, you're the <em>${R.type} type.</em></h1><a class="golong" href="#offer"><span>See my 3-day plan</span>${svg.down}</a><p class="disc">A self-check, not a diagnosis. Only a clinician can diagnose ADHD.</p></div>
     <div class="plate" ${bg('hero')}><div class="card score"><div class="r1"><div class="n"><span id="cnt">0</span><small>/100</small></div><span class="level">${R.level}</span></div><div class="bands">${CONFIG.bands.map((b, i) => `<span style="background:${col[i]}"></span>`).join('')}<i class="knob" id="knob" style="left:0"></i></div><div class="bl">${CONFIG.bands.map((b, i) => `<span class="${i === R.band ? 'on' : ''}">${b[0]}</span>`).join('')}</div><hr>
       <div class="bar"><span>Inattentive</span><div><i data-w="${R.I}"></i></div><b>${R.I}%</b></div><div class="bar"><span>Hyperactive</span><div><i data-w="${R.H}"></i></div><b>${R.H}%</b></div></div></div></div></div>
   <div class="in">
-    ${sec('I', 'Your type', `<div class="two"><div><h2 class="h3">What <em>${R.type}</em> means.</h2><p class="p">${T.line}</p><ul class="shows">${T.shows.map(x => `<li>${x}</li>`).join('')}</ul><p class="note">You're not broken. Your brain just works this way.</p></div><div class="dict"><h3>${R.type.toLowerCase()}</h3><small>adj., of a mind</small><p>${T.def}</p></div></div>`)}
+    ${sec('I', 'Your type', `<div class="two"><div><h2 class="h3">What <em>${R.type}</em> means.</h2><p class="p">${T.line}</p><ul class="shows">${picks(T).map(x => `<li>${x}</li>`).join('')}</ul><p class="note">You're not broken. Your brain just works this way.</p><p style="margin-top:14px"><a class="lk" href="${T.guide}">Read the ${R.type} guide</a></p></div>${video(R.type)}</div>`)}
     ${sec('II', 'Your profile', `<div class="two"><div><h2 class="h3">Where it hits <em>hardest.</em></h2><div class="chal"><span>Your toughest area</span><h4>${top.t}</h4><p>${top.p}</p></div></div><div>${radar(R.ax)}</div></div>`)}
     ${sec('III', 'Your strengths', `<div class="two"><div><h2 class="h3">What your brain <em>does well.</em></h2><p class="p">Each tough part comes with an upside.</p></div><div class="papers">${R.order.slice(0, 3).map((k, i) => `<div style="background:${tint[i]}"><h4>${AXES[k].s[0]}</h4><p>${AXES[k].s[1]}</p></div>`).join('')}</div></div>`)}
     ${sec('IV', 'The truth', `<div class="two"><div><h2 class="h3">You were never <em>lazy.</em></h2><p class="p">What people say, and what's closer to the truth.</p></div><div>${[['Lazy?', 'Hard to get going.', 'Dull tasks give you less of a payoff, so starting costs more.'], ['Forgetful?', 'Too much to hold.', 'When your head is full, things fall out. That isn\'t carelessness.'], ['Too much?', 'Turned up loud.', 'Feelings land fast and strong. That isn\'t drama.']].map(x => `<div class="tr"><s>${x[0]}</s><div><h4>${x[1]}</h4><p>${x[2]}</p></div></div>`).join('')}</div></div>`)}
   </div>
-  <section class="offer" id="offer"><div class="in two"><div><div class="lbl">Your next two weeks</div><h2 class="h3"><b>${nm}</b>, stop carrying it <em>all in your head.</em></h2><p class="p">Thine listens through your day and writes the notes, so the names, plans and promises are still there when you need them.</p><div class="chips"><span>iPhone</span><span>Apple Watch</span><span>Mac</span></div>
-    <div class="ticket"><div class="tk1" ${bg('orange')}><div>14 days</div><em>one small thing at a time</em></div><div class="tk2"><h4>Your plan, with Thine</h4><p>Starts with a free trial. The App Store shows the price before you pay.</p>${app('Start my free trial')}</div></div></div><div class="photo" ${bg('city')} role="img" aria-label="A woman sitting on a hill beside her bicycle, looking over a city at dusk"></div></div></section>
+  <section class="offer" id="offer"><div class="in two"><div><div class="lbl">Your next three days</div><h2 class="h3"><b>${nm}</b>, stop carrying it <em>all in your head.</em></h2><p class="p">Thine listens through your day and writes the notes, so the names, plans and promises are still there when you need them.</p><div class="chips"><span>iPhone</span><span>Apple Watch</span><span>Mac</span></div>
+    <div class="ticket"><div class="tk1" ${bg('orange')}><div>3 days</div><em>one small thing at a time</em></div><div class="tk2"><h4>Your plan, with Thine</h4><p>Starts with a free trial. The App Store shows the price before you pay.</p>${app('Start my free trial')}</div></div></div><div class="photo" ${bg('city')} role="img" aria-label="A woman sitting on a hill beside her bicycle, looking over a city at dusk"></div></div></section>
   <div class="in" style="padding-top:64px">
-    ${sec('V', 'Your 14-day plan', `<div class="two" style="align-items:start"><h2 class="h3">Small steps. <em>Nothing to memorise.</em></h2><div class="days">${PLAN.map(d => `<div class="day"><b>${d[0]}</b><p>${d[1]}</p></div>`).join('')}</div></div>`)}
+    ${sec('V', 'Your 3-day plan', `<div class="two" style="align-items:start"><h2 class="h3">Small steps. <em>Nothing to memorise.</em></h2><div class="days">${T.plan.map(d => `<div class="day"><b>${d[0]}</b><p>${d[1]}</p></div>`).join('')}</div></div>`)}
     ${sec('VI', 'In their words', `<h2 class="h3">What people <em>say.</em></h2><p class="rate">${CONFIG.rating.score} ${CONFIG.rating.line}</p><div class="revs">${CONFIG.reviews.map((v, i) => `<div style="background:${['var(--butter)', 'var(--rose)', 'var(--sky)'][i % 3]}">${review(i)}</div>`).join('')}</div>`)}
     ${sec('VII', 'Questions', `<div>${[['Is this a diagnosis?', 'No. It\'s a self-check that shows patterns in your answers. If they\'re making life hard, take them to a doctor or psychologist.'], ['Does Thine treat ADHD?', 'No. Thine is a memory app. It keeps track of what was said so you have less to hold in your head.'], ['How long does it take to set up?', 'Download it, turn it on, and carry on with your day. Notes show up after you talk.'], ['What does it cost?', 'There\'s a free trial. The App Store shows the current price before you pay.'], ['What happens to my answers?', LIVE ? 'We keep your name, email, type and score so we can send your results. Your individual answers stay in your browser.' : 'This is a test version. Nothing leaves your browser.']].map(f => `<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('')}</div>`)}
   </div>
@@ -488,12 +514,12 @@ function email() {
   const close = dialog(`<p class="tnote">Test mode. Nothing was saved or sent. This is the email that would go to ${esc(A.email)}.</p><div class="mail"><p class="sj">${esc(A.name)}, your quiz results are in</p><div class="fr"><img src="${ART.icon}" alt=""><span><b style="color:var(--ink)">Thine</b><br>to ${esc(A.email)}</span></div>
     <p>Hi ${esc(A.name)},</p><p style="margin-top:10px">Thanks for finishing the quiz. Here's the short version:</p>
     <div class="mbox"><div class="r"><span>Your type<strong>${R.type}</strong></span><span style="text-align:right">Score<strong>${R.total}/100</strong></span></div><div class="tb"><i style="width:${R.total}%"></i></div><b>${R.level}</b><p style="border-top:1px solid var(--rule);margin-top:10px;padding-top:10px">${TYPES[R.type].mail}</p><button class="dbtn" id="full">See my full results</button></div>
-    <p>Got a question? <b>Hit reply.</b> A real person will read it.</p><p style="margin-top:10px"><b>P.S.</b> A short follow-up with day 1 of your plan comes in about 30 minutes.</p><p class="src" style="border-top:1px solid var(--rule);margin-top:18px;padding-top:12px">A self-check, not a diagnosis. Not the right time? Unsubscribe whenever you like.</p></div>`, 'Preview of the results email', playScore);
+    <p>Got a question? <b>Hit reply.</b> A real person will read it.</p><p style="margin-top:10px"><b>P.S.</b> Day 1 of your 3-day plan: ${TYPES[R.type].plan[0][1]}</p><p class="src" style="border-top:1px solid var(--rule);margin-top:18px;padding-top:12px">A self-check, not a diagnosis. Not the right time? Unsubscribe whenever you like.</p></div>`, 'Preview of the results email', playScore);
   $('#full').onclick = close;
 }
 document.documentElement.addEventListener('mouseleave', e => {
   const s = $('#sticky'); if (exitShown || e.clientY > 0 || !s?.classList.contains('show') || $('.dlg')) return; exitShown = true;
-  dialog(`<h3>Before you go</h3><p style="margin-top:12px">Day 1 is one thing: say it out loud the second you think of it.</p>${app('Start my free trial')}`, 'Before you go');
+  dialog(`<h3>Before you go</h3><p style="margin-top:12px"><b>${TYPES[R.type].plan[0][0]}.</b> ${TYPES[R.type].plan[0][1]}</p>${app('Start my free trial')}`, 'Before you go');
 });
 let tt; function toast(m) { $('.toast')?.remove(); const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = m; document.body.append(t); clearTimeout(tt); tt = setTimeout(() => t.remove(), 2600); }
 
