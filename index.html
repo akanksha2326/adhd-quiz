@@ -144,12 +144,15 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;bo
 .tk2{padding:20px 24px 24px}.tk2 h4{font-family:var(--fell);font-weight:400;font-size:28px;line-height:1.2}.tk2 p{font-size:15.5px;color:var(--mute);margin-top:4px}.tk2 .cta{margin-top:16px}
 .days{display:grid}.day{display:grid;gap:4px;padding:17px 0;border-top:1px solid var(--rule)}.day:last-child{border-bottom:1px solid var(--rule)}
 .day b{font-family:var(--fell);font-weight:400;font-style:italic;font-size:21px;line-height:1.35}.day p{font-size:16.5px;line-height:1.55}
-.revs{display:grid;gap:14px}.revs div{padding:24px 24px 22px;box-shadow:0 8px 16px -10px rgba(22,21,20,.3)}
-.rate{font-size:16px;color:var(--mute);margin:10px 0 22px}
 details{border-top:1px solid var(--rule)}details:last-child{border-bottom:1px solid var(--rule)}
 summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;font-family:var(--fell);font-size:24px;line-height:1.3;padding:16px 0}
 summary::-webkit-details-marker{display:none}summary::after{content:"+";font-size:28px;line-height:1}details[open] summary::after{content:"\2212"}
 details p{padding:0 40px 20px 0;color:var(--mute);font-size:16.5px;max-width:720px}
+.close{background:var(--ink);color:var(--paper);padding:76px 0 72px;text-align:center}
+.close .h3{max-width:860px;margin:0 auto}.close .h3 em{display:block;color:var(--tan2)}.close .cta{max-width:400px;margin-top:34px}.close .fine{color:#cfccc6}
+.keep .lk{white-space:nowrap}.keep{max-width:560px;margin:40px auto 0;font-size:16px;line-height:2.1;color:#cfccc6}.close .lk{color:var(--paper);padding:4px 0}
+.close hr{border:0;border-top:1px solid rgba(250,249,247,.28);max-width:400px;margin:44px auto 36px}.ask{font-family:var(--fell);font-style:italic;font-size:23px;line-height:1.3}
+.friend{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:54px;padding:0 26px;margin-top:18px;border:1px solid rgba(250,249,247,.6);color:var(--paper);font-weight:600;font-size:16.5px;transition:background .15s,color .15s}.friend:hover{background:var(--paper);color:var(--ink)}
 .end{border-top:1px solid var(--rule2);padding:26px 0 130px;font-size:14.5px;line-height:2;color:var(--mute);text-align:center}
 .sticky{position:fixed;left:0;right:0;bottom:0;transform:translateY(110%);visibility:hidden;background:var(--paper);border-top:1px solid var(--ink);padding:10px 20px calc(10px + env(safe-area-inset-bottom));z-index:20;transition:transform .35s,visibility .35s}
 .sticky.show{transform:none;visibility:visible}
@@ -190,7 +193,7 @@ details p{padding:0 40px 20px 0;color:var(--mute);font-size:16.5px;max-width:720
 }
 @media(min-width:900px){
  .rgrid{grid-template-columns:1.02fr .98fr;gap:56px;padding:56px 0 76px}.plate{padding:58px 40px}
- .two{grid-template-columns:1fr 1.12fr;gap:72px}.sec{padding-bottom:84px}.revs{grid-template-columns:1fr 1fr 1fr}.offer{padding:84px 0 92px}
+ .two{grid-template-columns:1fr 1.12fr;gap:72px}.sec{padding-bottom:84px}.offer{padding:84px 0 92px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}}
 </style>
@@ -212,12 +215,6 @@ details p{padding:0 40px 20px 0;color:var(--mute);font-size:16.5px;max-width:720
    ===================================================================== */
 const CONFIG = {
   appLink: 'https://apps.apple.com/us/app/thine/id6757556695',
-  rating: { score: '4.5', line: 'out of 5 on the App Store, from 241 ratings' },   // from thine.com, 28 Dec 2026
-  reviews: [
-    ['I use it for teaching, for church, and for keeping track of my day.', 'Kopikostar, App Store review'],
-    ['It keeps generating my notes throughout the day.', 'Andrew01837, App Store review'],
-    ['Medical appointments? Make sure you have Thine running before you go in.', 'Cheerybumfluff1, App Store review']
-  ],
   extraQuestions: true,              // false = the original 24 only
   loaderMs: 9500,
   typeGap: 11,                       // within 10 points of each other = Combined
@@ -377,7 +374,7 @@ const VIEW = {
   name: () => `<div class="lbl">Almost there</div><h1 class="h">What should we call you?</h1><p class="sub">We'll put your name on your results.</p><form novalidate><input class="field" id="f" name="name" autocomplete="given-name" maxlength="40" placeholder="Your first name" aria-label="Your first name" aria-describedby="err" value="${esc(A.name || '')}"><p class="err" id="err" role="alert"></p><button class="cta" style="margin-top:4px">Continue</button></form>`,
   email: () => `<div class="lbl">Your results are ready</div><h1 class="h">Where should we send your results?</h1><p class="sub">You'll get your results plus a few follow-up emails. Unsubscribe whenever you like.</p><form novalidate><input class="field" id="f" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" aria-label="Your email" aria-describedby="err" value="${esc(A.email || '')}"><p class="err" id="err" role="alert"></p><button class="cta" style="margin-top:4px">Show my results</button><p class="fine">${LIVE ? 'By continuing you agree that Thine can store your name, email, quiz type and score, and email you about them.' : 'Test mode: your email is not saved or sent anywhere.'}</p></form>`
 };
-function review(n) { const v = CONFIG.reviews[n]; return `<p class="quote">\u201c${v[0]}\u201d</p><p class="src">${v[1]}</p>`; }
+
 
 const cont = (s, r) => $('#next', r).onclick = next;
 const BIND = {
@@ -474,16 +471,25 @@ function finish() {
     <div class="ticket"><div class="tk1" ${bg('orange')}><div>3 days</div><em>one small thing at a time</em></div><div class="tk2"><h4>Your plan, with Thine</h4><p>Starts with a free trial. The App Store shows the price before you pay.</p>${app('Start my free trial')}</div></div></div><div class="photo" ${bg('city')} role="img" aria-label="A woman sitting on a hill beside her bicycle, looking over a city at dusk"></div></div></section>
   <div class="in" style="padding-top:64px">
     ${sec('V', 'Your 3-day plan', `<div class="two" style="align-items:start"><h2 class="h3">Small steps. <em>Nothing to memorise.</em></h2><div class="days">${T.plan.map(d => `<div class="day"><b>${d[0]}</b><p>${d[1]}</p></div>`).join('')}</div></div>`)}
-    ${sec('VI', 'In their words', `<h2 class="h3">What people <em>say.</em></h2><p class="rate">${CONFIG.rating.score} ${CONFIG.rating.line}</p><div class="revs">${CONFIG.reviews.map((v, i) => `<div style="background:${['var(--butter)', 'var(--rose)', 'var(--sky)'][i % 3]}">${review(i)}</div>`).join('')}</div>`)}
-    ${sec('VII', 'Questions', `<div>${[['Is this a diagnosis?', 'No. It\'s a self-check that shows patterns in your answers. If they\'re making life hard, take them to a doctor or psychologist.'], ['Does Thine treat ADHD?', 'No. Thine is a memory app. It keeps track of what was said so you have less to hold in your head.'], ['How long does it take to set up?', 'Download it, turn it on, and carry on with your day. Notes show up after you talk.'], ['What does it cost?', 'There\'s a free trial. The App Store shows the current price before you pay.'], ['What happens to my answers?', LIVE ? 'We keep your name, email, type and score so we can send your results. Your individual answers stay in your browser.' : 'This is a test version. Nothing leaves your browser.']].map(f => `<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('')}</div>`)}
+    ${sec('VI', 'Questions', `<div>${[['Is this a diagnosis?', 'No. It\'s a self-check that shows patterns in your answers. If they\'re making life hard, take them to a doctor or psychologist.'], ['Does Thine treat ADHD?', 'No. Thine is a memory app. It keeps track of what was said so you have less to hold in your head.'], ['How long does it take to set up?', 'Download it, turn it on, and carry on with your day. Notes show up after you talk.'], ['What does it cost?', 'There\'s a free trial. The App Store shows the current price before you pay.'], ['What happens to my answers?', LIVE ? 'We keep your name, email, type and score so we can send your results. Your individual answers stay in your browser.' : 'This is a test version. Nothing leaves your browser.']].map(f => `<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('')}</div>`)}
   </div>
+  <section class="close" id="close"><div class="in"><h2 class="h3"><b>${nm}</b>, you've held it together for years. <em>Let something hold it for you.</em></h2>${app('Start Day 1 today')}<p class="fine">Free trial \u00b7 iPhone, Apple Watch and Mac</p>
+    <p class="keep">Keep reading: <a class="lk" href="am-i-lazy-or-do-i-have-adhd.html">Am I lazy or do I have ADHD?</a> \u00b7 <a class="lk" href="do-i-have-adhd.html">Do I have ADHD?</a> \u00b7 <a class="lk" href="can-adults-have-adhd.html">Can adults have ADHD?</a></p>
+    <hr><p class="ask">Curious what your friends would get?</p><button class="friend" id="friend"><svg width="26" height="22" viewBox="0 0 26 22" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="9" cy="6" r="4" fill="#F89248"/><circle cx="18.5" cy="7" r="3.2"/><path d="M1.5 21c0-5 3-8 7.5-8s7.5 3 7.5 8M18.5 13c3.8 0 6 2.800 6 7"/></svg>Challenge a friend</button></div></section>
   <footer class="end"><div class="in">A self-check, not a diagnosis.<br><button class="lk" id="again">Retake the quiz</button>${A.email && !LIVE ? ' &nbsp; <button class="lk" id="mailagain">View the results email</button>' : ''}</div></footer>
   <div class="sticky" id="sticky"><div><span>Less to remember.</span>${app('Start free trial')}</div></div>`;
   $('#quiz').hidden = true; $('#strip').hidden = true; $('#results').hidden = false; scrollTo(0, 0);
-  $('#again').onclick = restart; if ($('#mailagain')) $('#mailagain').onclick = email;
+  $('#friend').onclick = challenge; $('#again').onclick = restart; if ($('#mailagain')) $('#mailagain').onclick = email;
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in-view'); io.unobserve(e.target); } }), { threshold: .05 });
   $$('.reveal').forEach(e => io.observe(e));
   if (A.email && !LIVE) email(); else playScore();
+}
+/* Shares the quiz link only. The person's own result is never included. */
+async function challenge() {
+  const d = { title: 'What type of ADHD do I have?', text: 'I just took this ADHD type quiz. Your turn. What do you get?', url: location.href.split(/[?#]/)[0] };
+  if (navigator.share) { try { await navigator.share(d); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(`${d.text} ${d.url}`); toast('Link copied. Send it to a friend.'); }
+  catch { dialog(`<h3>Challenge a friend</h3><p style="margin-top:12px">Copy this link and send it:</p><input class="field" readonly value="${esc(d.url)}" aria-label="Quiz link" onfocus="this.select()">`, 'Challenge a friend'); }
 }
 /* Sends only name, email, type, score and level. Individual answers never leave the browser. */
 function send() {
