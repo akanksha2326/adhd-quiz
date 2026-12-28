@@ -223,11 +223,11 @@ const CONFIG = {
   fewSigns: 20,                      // both sides under this = "not many signs", no type given
   typeGap: 11,                       // within 10 points of each other = Combined
   /* One explainer per type, shown beside the 3-day plan. Empty = the photo shows instead.
-     "any" plays for every score. A level name (Mild, Moderate, High, Critical) plays a version with that score's part in it. */
+     One video per type. None of them mentions a score, so they fit every level. */
   videos: {
     Inattentive: null,
     Hyperactive: null,
-    Combined: { poster: 'video/combined-poster.jpg', length: '1:30', any: 'video/combined.m3u8', High: 'video/combined-high.m3u8' }
+    Combined: { poster: 'video/combined-poster.jpg', length: '1:30', src: 'video/combined.m3u8' }
   },
   bands: [['Mild', 0], ['Moderate', 38], ['High', 60], ['Critical', 80]],
   /* EMAIL COLLECTION. Paste the "action" URL of a Mailchimp embedded form here to go live.
@@ -376,7 +376,7 @@ const VIEW = {
   landing: () => `<h1 class="hero">What type of ADHD <em>do I have?</em></h1><p class="sub">Get a clearer picture of how your brain works.</p>
     <div class="sexes">${[['Female', '<circle cx="12" cy="8.500" r="5.500"/><path d="M12 14v8M8.500 18.500h7"/>'], ['Male', '<circle cx="10" cy="14" r="6"/><path d="M14.500 9.500 20 4M15 3.500h5.500V9"/>'], ['Others', '<circle cx="12" cy="12" r="5"/><path d="M12 7V2M12 22v-5M16 9.500l4-3M4 6.500l4 3"/>']].map(([t, p], i) => `<button class="sex ${A.sex === i ? 'on' : ''}" data-i="${i}"><span>${ic(p)}</span>${t}</button>`).join('')}</div>
     <div class="foot"><button class="lk" id="share">Know someone this sounds like? Share the quiz</button><br>By continuing you agree to the <a class="lk" href="https://www.thine.com/terms-and-conditions" target="_blank" rel="noopener">Terms</a> and <a class="lk" href="https://www.thine.com/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a><br><a class="lk" href="mailto:support@thine.com">Contact us</a>
-    <p class="sm">Learn about each type</p><div class="row">${Object.keys(TYPES).map(t => `<a class="lk" href="${TYPES[t].page}">${t}</a>`).join('')}</div><p class="sm" style="letter-spacing:0;text-transform:none;font-family:inherit;margin-top:14px">A self-check, not a diagnosis.</p></div>`,
+    <p class="sm">Learn about each type</p><div class="row">${['Inattentive', 'Hyperactive', 'Combined'].map(t => `<a class="lk" href="${TYPES[t].page}">${t}</a>`).join('')}</div><p class="sm" style="letter-spacing:0;text-transform:none;font-family:inherit;margin-top:14px">A self-check, not a diagnosis.</p></div>`,
   one: s => `${head(s)}<div class="box choices">${s.opts.map((o, i) => `<button class="opt ${A[s.id] === i ? 'on' : ''}" aria-pressed="${A[s.id] === i}" data-i="${i}"><span class="d"></span><span>${label(o)}</span></button>`).join('')}</div>`,
   many: s => `${head(s)}<div class="box choices">${s.opts.map((o, i) => `<button class="opt m ${(A[s.id] || []).includes(i) ? 'on' : ''}" role="checkbox" aria-checked="${(A[s.id] || []).includes(i)}" data-i="${i}"><span class="d"></span><span>${label(o)}</span></button>`).join('')}</div><button class="cta" id="next">Continue</button><p class="hint" role="status"></p>`,
   scale: s => `${head(s)}<div class="box"><div class="ends"><span>${s.ends[0]}</span><span>${s.ends[1]}</span></div><div class="nums">${[1, 2, 3, 4, 5].map(v => `<button class="num ${A[s.id] === v ? 'on' : ''}" aria-pressed="${A[s.id] === v}" aria-label="${v} of 5" data-v="${v}">${v}</button>`).join('')}</div></div>`,
@@ -443,7 +443,7 @@ function score() {
   const total = type === 'Combined' ? Math.round((I + H) / 2) : strong;
   let band = 0; CONFIG.bands.forEach((b, i) => { if (total >= b[1]) band = i; });
   const ax = Object.fromEntries(Object.entries(axis).map(([k, l]) => [k, mean(l)]));
-  return { I, H, total, type, band: type === 'Few' ? -1 : band, level: type === 'Few' ? 'Few signs' : CONFIG.bands[band][0], ax, order: Object.keys(ax).sort((a, b) => ax[b] - ax[a]) };
+  return { I, H, total, type, band: type === 'Few' ? -1 : band, level: type === 'Few' ? 'Low' : CONFIG.bands[band][0], ax, order: Object.keys(ax).sort((a, b) => ax[b] - ax[a]) };
 }
 
 /* ---------- results ---------- */
@@ -461,14 +461,14 @@ const bg = k => `style="background-image:url(${ART[k]})"`;
 const app = t => `<a class="cta" href="${CONFIG.appLink}" target="_blank" rel="noopener">${t}</a>`;
 /* three bullets that match this person's own highest areas */
 const picks = T => { const seen = new Set(); return [...T.shows].sort((a, b) => R.ax[b[1]] - R.ax[a[1]]).filter(s => !seen.has(s[1]) && seen.add(s[1])).slice(0, 3).map(s => s[0]); };
-const meaning = t => `<div class="dict"><h3>${t === 'Few' ? 'few signs' : t.toLowerCase()}</h3><small>${t === 'Few' ? 'a result, not a verdict' : 'adj., of a mind'}</small><p>${TYPES[t].def}</p></div>`;
+const meaning = t => `<div class="dict"><h3>${t === 'Few' ? 'low score' : t.toLowerCase()}</h3><small>${t === 'Few' ? 'a result, not a verdict' : 'adj., of a mind'}</small><p>${TYPES[t].def}</p></div>`;
 /* what we call the result in emails and exports */
-const typeName = () => R.type === 'Few' ? 'Few signs' : R.type;
+const typeName = () => R.type === 'Few' ? 'Low score' : R.type;
 /* The explainer video, or the photo when this type has no video yet. */
 function film() {
   const v = CONFIG.videos[R.type];
   if (!v) return `<div class="photo" ${bg('city')} role="img" aria-label="A woman sitting on a hill beside her bicycle, looking over a city at dusk"></div>`;
-  return `<div class="film" id="film"><video class="vid" playsinline preload="none" poster="${v.poster}" data-src="${v[R.level] || v.any}" aria-label="Animated explainer: the ${R.type} type"></video><button class="play" aria-label="Play the video: the ${R.type} type, explained"><i><svg width="22" height="26" viewBox="0 0 22 26" aria-hidden="true"><path d="M2 2l18 11L2 24z" fill="currentColor"/></svg></i><span>Your type, explained <em>${v[R.level] ? '1:40' : v.length}</em></span></button></div>`;
+  return `<div class="film" id="film"><video class="vid" playsinline preload="none" poster="${v.poster}" data-src="${v.src}" aria-label="Animated explainer: the ${R.type} type"></video><button class="play" aria-label="Play the video: the ${R.type} type, explained"><i><svg width="22" height="26" viewBox="0 0 22 26" aria-hidden="true"><path d="M2 2l18 11L2 24z" fill="currentColor"/></svg></i><span>Your type, explained <em>${v.length}</em></span></button></div>`;
 }
 let hlsLib;
 const loadHls = () => hlsLib ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'video/hls.light.min.js'; s.onload = ok; s.onerror = () => { hlsLib = null; no(); }; document.head.append(s); });
