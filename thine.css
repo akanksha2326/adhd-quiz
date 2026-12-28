@@ -180,6 +180,7 @@ details p{padding:0 40px 20px 0;color:var(--mute);font-size:16.5px;max-width:720
 .art .cta{max-width:none}.art .srcs{font-size:15px;color:var(--mute)}.art .srcs li{font-size:15px}
 .pair{display:grid;grid-template-columns:1fr 1.3fr;gap:6px 18px;padding:14px 0;border-top:1px solid var(--rule)}.pair:last-of-type{border-bottom:1px solid var(--rule)}.pair em{font-family:var(--fell);font-size:21px;line-height:1.3}.pair span{font-size:16.5px}
 
+.planfilm{margin-top:28px}.planfilm .film{border-color:var(--rule2)}
 @media(min-width:768px){
  .screen{text-align:center}.sub{margin-left:auto;margin-right:auto}.choices{grid-template-columns:1fr 1fr}.box{margin-top:32px}
  .card,.tasks,.err{text-align:left}.sex{min-height:160px}.logo{width:150px}.land{padding-top:52px}
