@@ -225,9 +225,9 @@ const CONFIG = {
   /* One explainer per type, shown beside the 3-day plan. Empty = the photo shows instead.
      One video per type. None of them mentions a score, so they fit every level. */
   videos: {
-    Inattentive: null,
-    Hyperactive: null,
-    Combined: { poster: 'video/combined-poster.jpg', length: '1:30', src: 'video/combined.m3u8' }
+    Inattentive: { poster: 'video/inattentive-poster.jpg', length: '1:33', src: 'video/inattentive.m3u8' },
+    Hyperactive: { poster: 'video/hyperactive-poster.jpg', length: '1:24', src: 'video/hyperactive.m3u8' },
+    Combined: { poster: 'video/combined-poster.jpg', length: '1:30', src: 'video/combined-type.m3u8' }
   },
   bands: [['Mild', 0], ['Moderate', 38], ['High', 60], ['Critical', 80]],
   /* EMAIL COLLECTION. Paste the "action" URL of a Mailchimp embedded form here to go live.
