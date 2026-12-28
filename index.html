@@ -220,8 +220,11 @@ const CONFIG = {
   appLink: 'https://apps.apple.com/us/app/thine/id6757556695',
   extraQuestions: true,              // false = the original 24 only
   loaderMs: 9500,
-  fewSigns: 20,                      // both sides under this = "not many signs", no type given
-  typeGap: 11,                       // within 10 points of each other = Combined
+  /* THE BENCHMARK. Each side has its own line: 5 in every 9 of its questions answered "often" or more
+     (8 of the 15 inattentive ones, 6 of the 11 hyperactive ones). Over one line = that type. Over both = Combined. */
+  signLine: 5 / 9,
+  leanFrom: .5,                      // under both lines: at least half of one line (4 or 3 signs) to lean anywhere, else low score, no type
+  typeGap: 11,                       // under both lines: within 10 points of each other = leaning Combined
   /* One explainer per type, shown beside the 3-day plan. Empty = the photo shows instead.
      One video per type. None of them mentions a score, so they fit every level. */
   videos: {
@@ -438,12 +441,18 @@ function score() {
   signs.forEach(([, s, a], i) => put(got.includes(i) ? 1 : 0, s, a, .4));
   const mean = l => { const w = l.reduce((n, x) => n + x[1], 0); return w ? l.reduce((n, x) => n + x[0] * x[1], 0) / w : 0; };
   const pct = x => Math.round(x * 100);
-  const I = pct(mean(side.I)), H = pct(mean(side.H)), strong = Math.max(I, H);
-  const type = strong < CONFIG.fewSigns ? 'Few' : I - H >= CONFIG.typeGap ? 'Inattentive' : H - I >= CONFIG.typeGap ? 'Hyperactive' : 'Combined';
-  const total = type === 'Combined' ? Math.round((I + H) / 2) : strong;
+  const I = pct(mean(side.I)), H = pct(mean(side.H)), moderate = CONFIG.bands[1][1];
+  /* A sign = answered 4 or 5 on a scale, or one of the top two of four choices. Questions about both sides don't count here. */
+  const count = s => { const l = QUESTIONS.filter(q => q.side === s && A[q.id] != null), yes = l.filter(q => q.kind === 'scale' ? A[q.id] >= 4 : A[q.id] <= 1).length; return { yes, of: l.length, line: Math.round(l.length * CONFIG.signLine) }; };
+  const nI = count('I'), nH = count('H'), overI = nI.yes >= nI.line, overH = nH.yes >= nH.line, met = overI || overH;
+  const type = overI && overH ? 'Combined' : overI ? 'Inattentive' : overH ? 'Hyperactive'
+    : nI.yes < nI.line * CONFIG.leanFrom && nH.yes < nH.line * CONFIG.leanFrom ? 'Few' : I - H >= CONFIG.typeGap ? 'Inattentive' : H - I >= CONFIG.typeGap ? 'Hyperactive' : 'Combined';
+  /* Under the line can never read above Mild. Over it can never read below Moderate. */
+  const raw = type === 'Combined' ? Math.round((I + H) / 2) : type === 'Inattentive' ? I : type === 'Hyperactive' ? H : Math.max(I, H);
+  const total = met ? Math.max(moderate, raw) : Math.min(moderate - 1, raw);
   let band = 0; CONFIG.bands.forEach((b, i) => { if (total >= b[1]) band = i; });
   const ax = Object.fromEntries(Object.entries(axis).map(([k, l]) => [k, mean(l)]));
-  return { I, H, total, type, band: type === 'Few' ? -1 : band, level: type === 'Few' ? 'Low' : CONFIG.bands[band][0], ax, order: Object.keys(ax).sort((a, b) => ax[b] - ax[a]) };
+  return { I, H, total, type, met, nI, nH, band: type === 'Few' ? -1 : band, level: type === 'Few' ? 'Low' : CONFIG.bands[band][0], ax, order: Object.keys(ax).sort((a, b) => ax[b] - ax[a]) };
 }
 
 /* ---------- results ---------- */
@@ -492,7 +501,7 @@ let R = null;
 function finish() {
   R = score(); const T = TYPES[R.type], few = R.type === 'Few', nm = esc(A.name), top = AXES[R.order[0]], col = ['#D7F1FA', '#9BC8D6', '#3CA7C9', '#228AAC'], tint = ['var(--sky)', 'var(--memo)', 'var(--lilac)'];
   document.body.style.backgroundColor = TINT[0];
-  $('#results').innerHTML = `<div class="rhero"><header class="top">${HEAD}</header><div class="in rgrid"><div><div class="lbl">Your results</div><h1 class="rh" tabindex="-1"><b>${nm}</b>, ${few ? 'we didn\'t find <em>many signs.</em>' : `you're the <em>${R.type} type.</em>`}</h1><a class="golong" href="${few ? '#means' : '#offer'}"><span>${few ? 'What this means' : 'See my 3-day plan'}</span>${svg.down}</a><p class="disc">A self-check, not a diagnosis. Only a clinician can diagnose ADHD.</p></div>
+  $('#results').innerHTML = `<div class="rhero"><header class="top">${HEAD}</header><div class="in rgrid"><div><div class="lbl">Your results</div><h1 class="rh" tabindex="-1"><b>${nm}</b>, ${few ? 'we didn\'t find <em>many signs.</em>' : `${R.met ? 'you\'re the' : 'you lean towards the'} <em>${R.type} type.</em>`}</h1><a class="golong" href="${few ? '#means' : '#offer'}"><span>${few ? 'What this means' : 'See my 3-day plan'}</span>${svg.down}</a><p class="disc">A self-check, not a diagnosis. Only a clinician can diagnose ADHD.</p></div>
     <div class="plate" ${bg('hero')}><div class="card score"><div class="r1"><div class="n"><span id="cnt">0</span><small>/100</small></div><span class="level">${R.level}</span></div><div class="bands">${CONFIG.bands.map((b, i) => `<span style="background:${col[i]}"></span>`).join('')}<i class="knob" id="knob" style="left:0"></i></div><div class="bl">${CONFIG.bands.map((b, i) => `<span class="${i === R.band ? 'on' : ''}">${b[0]}</span>`).join('')}</div><hr>
       <div class="bar"><span>Inattentive</span><div><i data-w="${R.I}"></i></div><b>${R.I}%</b></div><div class="bar"><span>Hyperactive</span><div><i data-w="${R.H}"></i></div><b>${R.H}%</b></div></div></div></div></div>
   <div class="in">
@@ -507,7 +516,7 @@ function finish() {
     <div class="ticket"><div class="tk1" ${bg('orange')}><div>3 days</div><em>one small thing at a time</em></div><div class="tk2"><h4>Your plan, with Thine</h4><p>Starts with a free trial. The App Store shows the price before you pay.</p>${app('Start my free trial')}</div></div></div>${film()}</div></section>
   <div class="in" style="padding-top:64px">
     ${sec(few ? 'II' : 'V', 'Your 3-day plan', `<div class="two" style="align-items:start"><h2 class="h3">Small steps. <em>Nothing to memorise.</em></h2><div class="days">${T.plan.map(d => `<div class="day"><b>${d[0]}</b><p>${d[1]}</p></div>`).join('')}</div></div>`)}
-    ${sec(few ? 'III' : 'VI', 'Questions', `<div>${[['Is this a diagnosis?', 'No. It\'s a self-check that shows patterns in your answers. If they\'re making life hard, take them to a doctor or psychologist.'], ['Does Thine treat ADHD?', 'No. Thine is a memory app. It keeps track of what was said so you have less to hold in your head.'], ['How long does it take to set up?', 'Download it, turn it on, and carry on with your day. Notes show up after you talk.'], ['What does it cost?', 'There\'s a free trial. The App Store shows the current price before you pay.'], ['What happens to my answers?', LIVE ? 'We keep your name, email, type and score so we can send your results. Your individual answers stay in your browser.' : 'This is a test version. Nothing leaves your browser.']].map(f => `<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('')}</div>`)}
+    ${sec(few ? 'III' : 'VI', 'Questions', `<div>${[['How was my type decided?', `We count the questions you answered "often" or more. You had ${R.nI.yes} of ${R.nI.of} inattentive signs (the line is ${R.nI.line}) and ${R.nH.yes} of ${R.nH.of} hyperactive signs (the line is ${R.nH.line}). ${R.type === 'Few' ? 'You were well under both, so we didn\'t give you a type.' : !R.met ? 'You were under both lines, so this is the side you lean towards.' : R.type === 'Combined' ? 'You were over both lines, and that\'s what Combined means.' : 'You were over one line, and that\'s your type.'}`], ['Is this a diagnosis?', 'No. It\'s a self-check that shows patterns in your answers. If they\'re making life hard, take them to a doctor or psychologist.'], ['Does Thine treat ADHD?', 'No. Thine is a memory app. It keeps track of what was said so you have less to hold in your head.'], ['How long does it take to set up?', 'Download it, turn it on, and carry on with your day. Notes show up after you talk.'], ['What does it cost?', 'There\'s a free trial. The App Store shows the current price before you pay.'], ['What happens to my answers?', LIVE ? 'We keep your name, email, type and score so we can send your results. Your individual answers stay in your browser.' : 'This is a test version. Nothing leaves your browser.']].map(f => `<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('')}</div>`)}
   </div>
   <section class="close" id="close"><div class="in"><h2 class="h3"><b>${nm}</b>, ${few ? 'everyone forgets things. <em>Let something else remember.</em>' : 'you\'ve held it together for years. <em>Let something hold it for you.</em>'}</h2>${app('Start Day 1 today')}<p class="fine">Free trial \u00b7 iPhone, Apple Watch and Mac</p>
     <p class="keep">Keep reading: <a class="lk" href="am-i-lazy-or-do-i-have-adhd.html">Am I lazy or do I have ADHD?</a> \u00b7 <a class="lk" href="do-i-have-adhd.html">Do I have ADHD?</a> \u00b7 <a class="lk" href="can-adults-have-adhd.html">Can adults have ADHD?</a></p>
