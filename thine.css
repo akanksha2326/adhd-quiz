@@ -112,8 +112,11 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;bo
 .dict small{display:block;font-family:var(--fell);font-style:italic;font-size:19px;margin:8px 0 18px;color:#4c4a40}
 .dict p{font-family:var(--fell);font-size:23px;line-height:1.36}
 .vid{display:block;width:100%;aspect-ratio:16/9;border:1px solid var(--ink);background:var(--ink) center/cover}
-.slot{position:relative;display:flex;align-items:center;padding:0 24px}.slot div{background:var(--paper);padding:18px 24px 20px}.slot small{display:block;font-family:var(--fell);font-size:14px;letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}
-.slot b{font-family:var(--fell);font-weight:400;font-size:clamp(28px,7.4vw,40px);line-height:1.05}.slot b em{display:block}.slot span{position:absolute;right:12px;bottom:12px;background:var(--butter);font-size:13px;padding:4px 9px}
+.film{position:relative}.film .vid{border-color:rgba(250,249,247,.35);object-fit:cover}
+.play{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:flex-start;gap:14px;padding:16px;color:var(--ink);text-align:left}
+.play i{flex:none;width:64px;height:64px;background:var(--tan);border:1px solid var(--ink);display:grid;place-items:center;padding-left:4px;transition:background .15s}.play:hover i{background:#FFA763}
+.play span{background:var(--paper);border:1px solid var(--ink);height:64px;display:flex;flex-direction:column;justify-content:center;padding:0 18px;margin-left:-15px;font-weight:600;font-size:16px;line-height:1.25}.play em{font-family:var(--fell);font-weight:400;font-size:17px;color:var(--mute)}
+.play[hidden]{display:none}
 .cap{font-family:var(--fell);font-style:italic;font-size:19px;color:var(--mute);margin-top:12px;text-align:center}
 .chal{background:var(--ink);color:var(--paper);padding:24px;margin-top:24px}.chal span{font-family:var(--fell);font-size:14px;letter-spacing:.09em;text-transform:uppercase;color:var(--tan2)}
 .chal h4{font-family:var(--fell);font-weight:400;font-size:32px;line-height:1.15;margin:4px 0 6px}.chal p{font-size:16px;color:#d9d6d0}

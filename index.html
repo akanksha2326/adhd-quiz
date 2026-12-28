@@ -122,8 +122,11 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;bo
 .dict small{display:block;font-family:var(--fell);font-style:italic;font-size:19px;margin:8px 0 18px;color:#4c4a40}
 .dict p{font-family:var(--fell);font-size:23px;line-height:1.36}
 .vid{display:block;width:100%;aspect-ratio:16/9;border:1px solid var(--ink);background:var(--ink) center/cover}
-.slot{position:relative;display:flex;align-items:center;padding:0 24px}.slot div{background:var(--paper);padding:18px 24px 20px}.slot small{display:block;font-family:var(--fell);font-size:14px;letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}
-.slot b{font-family:var(--fell);font-weight:400;font-size:clamp(28px,7.4vw,40px);line-height:1.05}.slot b em{display:block}.slot span{position:absolute;right:12px;bottom:12px;background:var(--butter);font-size:13px;padding:4px 9px}
+.film{position:relative}.film .vid{border-color:rgba(250,249,247,.35);object-fit:cover}
+.play{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:flex-start;gap:14px;padding:16px;color:var(--ink);text-align:left}
+.play i{flex:none;width:64px;height:64px;background:var(--tan);border:1px solid var(--ink);display:grid;place-items:center;padding-left:4px;transition:background .15s}.play:hover i{background:#FFA763}
+.play span{background:var(--paper);border:1px solid var(--ink);height:64px;display:flex;flex-direction:column;justify-content:center;padding:0 18px;margin-left:-15px;font-weight:600;font-size:16px;line-height:1.25}.play em{font-family:var(--fell);font-weight:400;font-size:17px;color:var(--mute)}
+.play[hidden]{display:none}
 .cap{font-family:var(--fell);font-style:italic;font-size:19px;color:var(--mute);margin-top:12px;text-align:center}
 .chal{background:var(--ink);color:var(--paper);padding:24px;margin-top:24px}.chal span{font-family:var(--fell);font-size:14px;letter-spacing:.09em;text-transform:uppercase;color:var(--tan2)}
 .chal h4{font-family:var(--fell);font-weight:400;font-size:32px;line-height:1.15;margin:4px 0 6px}.chal p{font-size:16px;color:#d9d6d0}
@@ -218,8 +221,13 @@ const CONFIG = {
   extraQuestions: true,              // false = the original 24 only
   loaderMs: 9500,
   typeGap: 11,                       // within 10 points of each other = Combined
-  /* One video per type. Put the file next to index.html and write its name, or paste a YouTube/Vimeo embed link. */
-  videos: { Inattentive: '', Hyperactive: '', Combined: '' },
+  /* One explainer per type, shown beside the 3-day plan. Empty = the photo shows instead.
+     "any" plays for every score. A level name (Mild, Moderate, High, Critical) plays a version with that score's part in it. */
+  videos: {
+    Inattentive: null,
+    Hyperactive: null,
+    Combined: { poster: 'video/combined-poster.jpg', length: '1:30', any: 'video/combined.m3u8', High: 'video/combined-high.m3u8' }
+  },
   bands: [['Mild', 0], ['Moderate', 38], ['High', 60], ['Critical', 80]],
   /* EMAIL COLLECTION. Paste the "action" URL of a Mailchimp embedded form here to go live.
      The audience needs these merge fields: FNAME, QTYPE, QSCORE, QLEVEL. Empty = test mode, nothing is sent. */
@@ -448,11 +456,30 @@ const bg = k => `style="background-image:url(${ART[k]})"`;
 const app = t => `<a class="cta" href="${CONFIG.appLink}" target="_blank" rel="noopener">${t}</a>`;
 /* three bullets that match this person's own highest areas */
 const picks = T => { const seen = new Set(); return [...T.shows].sort((a, b) => R.ax[b[1]] - R.ax[a[1]]).filter(s => !seen.has(s[1]) && seen.add(s[1])).slice(0, 3).map(s => s[0]); };
-function video(t) {
-  const v = CONFIG.videos[t], T = TYPES[t], cap = `<p class="cap">What the ${t} type looks like day to day</p>`;
-  if (v) return `<div>${/^https?:.*(youtube|vimeo)/.test(v) ? `<iframe class="vid" src="${esc(v)}" title="The ${t} type, explained" allow="fullscreen; picture-in-picture" loading="lazy"></iframe>` : `<video class="vid" src="${esc(v)}" controls playsinline preload="metadata"></video>`}${cap}</div>`;
-  if (LIVE) return `<div class="dict"><h3>${t.toLowerCase()}</h3><small>adj., of a mind</small><p>${T.def}</p></div>`;
-  return `<div><div class="vid slot" ${bg('hero')}><div><small>Your result</small><b>${t} <em>type</em></b></div><span>Video goes here</span></div>${cap}</div>`;
+const meaning = t => `<div class="dict"><h3>${t.toLowerCase()}</h3><small>adj., of a mind</small><p>${TYPES[t].def}</p></div>`;
+/* The explainer video, or the photo when this type has no video yet. */
+function film() {
+  const v = CONFIG.videos[R.type];
+  if (!v) return `<div class="photo" ${bg('city')} role="img" aria-label="A woman sitting on a hill beside her bicycle, looking over a city at dusk"></div>`;
+  return `<div class="film" id="film"><video class="vid" playsinline preload="none" poster="${v.poster}" data-src="${v[R.level] || v.any}" aria-label="Animated explainer: the ${R.type} type"></video><button class="play" aria-label="Play the video: the ${R.type} type, explained"><i><svg width="22" height="26" viewBox="0 0 22 26" aria-hidden="true"><path d="M2 2l18 11L2 24z" fill="currentColor"/></svg></i><span>Your type, explained <em>${v[R.level] ? '1:40' : v.length}</em></span></button></div>`;
+}
+let hlsLib;
+const loadHls = () => hlsLib ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'video/hls.light.min.js'; s.onload = ok; s.onerror = () => { hlsLib = null; no(); }; document.head.append(s); });
+function bindFilm() {
+  const box = $('#film'); if (!box) return;
+  const v = $('video', box), b = $('button', box), src = v.dataset.src, safari = /Apple/.test(navigator.vendor) && v.canPlayType('application/vnd.apple.mpegurl');
+  const fail = () => { box.classList.remove('on'); v.controls = false; b.hidden = false; toast('The video didn\'t load. Tap play to try again.'); };
+  if (!safari) new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); loadHls().catch(() => {}); } }, { rootMargin: '600px' }).observe(box);
+  b.onclick = async () => {
+    b.hidden = true; box.classList.add('on'); v.controls = true;
+    if (safari) { v.onerror = fail; v.src = src; v.play().catch(() => {}); return; }
+    try { await loadHls(); } catch { return fail(); }
+    if (!window.Hls?.isSupported()) { if (v.canPlayType('application/vnd.apple.mpegurl')) { v.onerror = fail; v.src = src; v.play().catch(() => {}); return; } return fail(); }
+    const h = new Hls({ maxBufferLength: 20 });
+    h.on(Hls.Events.ERROR, (_, d) => { if (d.fatal) { h.destroy(); fail(); } });
+    h.on(Hls.Events.MANIFEST_PARSED, () => v.play().catch(() => {}));
+    h.loadSource(src); h.attachMedia(v);
+  };
 }
 let R = null;
 function finish() {
@@ -462,13 +489,13 @@ function finish() {
     <div class="plate" ${bg('hero')}><div class="card score"><div class="r1"><div class="n"><span id="cnt">0</span><small>/100</small></div><span class="level">${R.level}</span></div><div class="bands">${CONFIG.bands.map((b, i) => `<span style="background:${col[i]}"></span>`).join('')}<i class="knob" id="knob" style="left:0"></i></div><div class="bl">${CONFIG.bands.map((b, i) => `<span class="${i === R.band ? 'on' : ''}">${b[0]}</span>`).join('')}</div><hr>
       <div class="bar"><span>Inattentive</span><div><i data-w="${R.I}"></i></div><b>${R.I}%</b></div><div class="bar"><span>Hyperactive</span><div><i data-w="${R.H}"></i></div><b>${R.H}%</b></div></div></div></div></div>
   <div class="in">
-    ${sec('I', 'Your type', `<div class="two"><div><h2 class="h3">What <em>${R.type}</em> means.</h2><p class="p">${T.line}</p><ul class="shows">${picks(T).map(x => `<li>${x}</li>`).join('')}</ul><p class="note">You're not broken. Your brain just works this way.</p><p style="margin-top:14px"><a class="lk" href="${T.guide}">Read the ${R.type} guide</a></p></div>${video(R.type)}</div>`)}
+    ${sec('I', 'Your type', `<div class="two"><div><h2 class="h3">What <em>${R.type}</em> means.</h2><p class="p">${T.line}</p><ul class="shows">${picks(T).map(x => `<li>${x}</li>`).join('')}</ul><p class="note">You're not broken. Your brain just works this way.</p><p style="margin-top:14px"><a class="lk" href="${T.guide}">Read the ${R.type} guide</a></p></div>${meaning(R.type)}</div>`)}
     ${sec('II', 'Your profile', `<div class="two"><div><h2 class="h3">Where it hits <em>hardest.</em></h2><div class="chal"><span>Your toughest area</span><h4>${top.t}</h4><p>${top.p}</p></div></div><div>${radar(R.ax)}</div></div>`)}
     ${sec('III', 'Your strengths', `<div class="two"><div><h2 class="h3">What your brain <em>does well.</em></h2><p class="p">Each tough part comes with an upside.</p></div><div class="papers">${R.order.slice(0, 3).map((k, i) => `<div style="background:${tint[i]}"><h4>${AXES[k].s[0]}</h4><p>${AXES[k].s[1]}</p></div>`).join('')}</div></div>`)}
     ${sec('IV', 'The truth', `<div class="two"><div><h2 class="h3">You were never <em>lazy.</em></h2><p class="p">What people say, and what's closer to the truth.</p></div><div>${[['Lazy?', 'Hard to get going.', 'Dull tasks give you less of a payoff, so starting costs more.'], ['Forgetful?', 'Too much to hold.', 'When your head is full, things fall out. That isn\'t carelessness.'], ['Too much?', 'Turned up loud.', 'Feelings land fast and strong. That isn\'t drama.']].map(x => `<div class="tr"><s>${x[0]}</s><div><h4>${x[1]}</h4><p>${x[2]}</p></div></div>`).join('')}</div></div>`)}
   </div>
   <section class="offer" id="offer"><div class="in two"><div><div class="lbl">Your next three days</div><h2 class="h3"><b>${nm}</b>, stop carrying it <em>all in your head.</em></h2><p class="p">Thine listens through your day and writes the notes, so the names, plans and promises are still there when you need them.</p><div class="chips"><span>iPhone</span><span>Apple Watch</span><span>Mac</span></div>
-    <div class="ticket"><div class="tk1" ${bg('orange')}><div>3 days</div><em>one small thing at a time</em></div><div class="tk2"><h4>Your plan, with Thine</h4><p>Starts with a free trial. The App Store shows the price before you pay.</p>${app('Start my free trial')}</div></div></div><div class="photo" ${bg('city')} role="img" aria-label="A woman sitting on a hill beside her bicycle, looking over a city at dusk"></div></div></section>
+    <div class="ticket"><div class="tk1" ${bg('orange')}><div>3 days</div><em>one small thing at a time</em></div><div class="tk2"><h4>Your plan, with Thine</h4><p>Starts with a free trial. The App Store shows the price before you pay.</p>${app('Start my free trial')}</div></div></div>${film()}</div></section>
   <div class="in" style="padding-top:64px">
     ${sec('V', 'Your 3-day plan', `<div class="two" style="align-items:start"><h2 class="h3">Small steps. <em>Nothing to memorise.</em></h2><div class="days">${T.plan.map(d => `<div class="day"><b>${d[0]}</b><p>${d[1]}</p></div>`).join('')}</div></div>`)}
     ${sec('VI', 'Questions', `<div>${[['Is this a diagnosis?', 'No. It\'s a self-check that shows patterns in your answers. If they\'re making life hard, take them to a doctor or psychologist.'], ['Does Thine treat ADHD?', 'No. Thine is a memory app. It keeps track of what was said so you have less to hold in your head.'], ['How long does it take to set up?', 'Download it, turn it on, and carry on with your day. Notes show up after you talk.'], ['What does it cost?', 'There\'s a free trial. The App Store shows the current price before you pay.'], ['What happens to my answers?', LIVE ? 'We keep your name, email, type and score so we can send your results. Your individual answers stay in your browser.' : 'This is a test version. Nothing leaves your browser.']].map(f => `<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('')}</div>`)}
@@ -479,7 +506,7 @@ function finish() {
   <footer class="end"><div class="in">A self-check, not a diagnosis.<br><button class="lk" id="again">Retake the quiz</button>${A.email && !LIVE ? ' &nbsp; <button class="lk" id="mailagain">View the results email</button>' : ''}</div></footer>
   <div class="sticky" id="sticky"><div><span>Less to remember.</span>${app('Start free trial')}</div></div>`;
   $('#quiz').hidden = true; $('#strip').hidden = true; $('#results').hidden = false; scrollTo(0, 0);
-  $('#friend').onclick = challenge; $('#again').onclick = restart; if ($('#mailagain')) $('#mailagain').onclick = email;
+  bindFilm(); $('#friend').onclick = challenge; $('#again').onclick = restart; if ($('#mailagain')) $('#mailagain').onclick = email;
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in-view'); io.unobserve(e.target); } }), { threshold: .05 });
   $$('.reveal').forEach(e => io.observe(e));
   if (A.email && !LIVE) email(); else playScore();
