@@ -220,6 +220,7 @@ const CONFIG = {
   appLink: 'https://apps.apple.com/us/app/thine/id6757556695',
   extraQuestions: true,              // false = the original 24 only
   loaderMs: 9500,
+  fewSigns: 20,                      // both sides under this = "not many signs", no type given
   typeGap: 11,                       // within 10 points of each other = Combined
   /* One explainer per type, shown beside the 3-day plan. Empty = the photo shows instead.
      "any" plays for every score. A level name (Mild, Moderate, High, Critical) plays a version with that score's part in it. */
@@ -304,7 +305,10 @@ const TYPES = {
   Combined: { page: 'combined-type-adhd-test.html', guide: 'combined-type-adhd.html', def: 'Both at once: a mind that wanders and won\'t sit still.',
     line: 'A bit of both: focus that slips and a mind that won\'t sit down.', mail: 'Both sides at once: <b>hard to focus</b> and <b>hard to slow down</b>.',
     shows: [['The dull task waits all day and you feel bad about it.', 'Consistency'], ['It\'s bedtime and your brain has other plans.', 'Energy'], ['You set the reminder, still missed it, then blamed yourself.', 'Organising'], ['Three hours on a hobby, easy. Ten minutes on a form, impossible.', 'Focus'], ['You jump in to help, then remember you\'re already late.', 'Impulses'], ['A small comment at lunch is still playing at midnight.', 'Emotions']],
-    plan: [['Day 1: Empty your head', 'Say every open task out loud, big or tiny. Thine writes the list so your brain can stop looping it.'], ['Day 2: Pick one', 'Read the list once. Choose the one thing that would feel best to finish. Ignore the rest today.'], ['Day 3: Finish it and tell someone', 'Finish that one thing. Then ask Thine what you promised people this week, and reply to one of them.']] }
+    plan: [['Day 1: Empty your head', 'Say every open task out loud, big or tiny. Thine writes the list so your brain can stop looping it.'], ['Day 2: Pick one', 'Read the list once. Choose the one thing that would feel best to finish. Ignore the rest today.'], ['Day 3: Finish it and tell someone', 'Finish that one thing. Then ask Thine what you promised people this week, and reply to one of them.']] },
+  /* shown when both sides come out very low */
+  Few: { def: 'Little here points to ADHD. Nothing here rules it out.', line: '', mail: 'Your answers didn\'t match many common signs. <b>That isn\'t a yes or a no.</b>', shows: [],
+    plan: [['Day 1: Say it once', 'When you think of something you need to do, say it out loud. Thine writes it down.'], ['Day 2: Read it back', 'Look at the notes from one chat you had. See what you would have forgotten.'], ['Day 3: Close one loop', 'Ask Thine what you promised people this week. Do one of them.']] }
 };
 const AXES = {
   Focus: { t: 'Holding focus', p: 'Attention goes where it wants, not where you point it.', s: ['Deep focus on what you love.', 'The upside of tuning out what bores you.', 'eye'] },
@@ -427,18 +431,19 @@ $('#back').onclick = () => { if (at > 0) go(at - 1); };
 
 /* ---------- scoring (approximation, the original formula isn't public) ---------- */
 function score() {
-  const side = { I: [], H: [] }, axis = Object.fromEntries(Object.keys(AXES).map(k => [k, []])), all = [];
+  const side = { I: [], H: [] }, axis = Object.fromEntries(Object.keys(AXES).map(k => [k, []]));
   const put = (v, s, a, w) => { (s === 'B' ? ['I', 'H'] : [s]).forEach(k => side[k].push([v, w])); axis[a].push([v, w]); };
-  QUESTIONS.forEach(q => { if (!q.side || A[q.id] == null) return; const v = q.kind === 'scale' ? (A[q.id] - 1) / 4 : 1 - A[q.id] / (q.opts.length - 1); put(v, q.side, q.axis, 1); all.push([v, 1]); });
+  QUESTIONS.forEach(q => { if (!q.side || A[q.id] == null) return; const v = q.kind === 'scale' ? (A[q.id] - 1) / 4 : 1 - A[q.id] / (q.opts.length - 1); put(v, q.side, q.axis, 1); });
   const signs = INTRO.find(s => s.id === 'signs').opts, got = A.signs || [];
   signs.forEach(([, s, a], i) => put(got.includes(i) ? 1 : 0, s, a, .4));
   const mean = l => { const w = l.reduce((n, x) => n + x[1], 0); return w ? l.reduce((n, x) => n + x[0] * x[1], 0) / w : 0; };
   const pct = x => Math.round(x * 100);
-  const I = pct(mean(side.I)), H = pct(mean(side.H)), total = pct(mean(all) * .85 + got.length / signs.length * .15);
-  const type = I - H >= CONFIG.typeGap ? 'Inattentive' : H - I >= CONFIG.typeGap ? 'Hyperactive' : 'Combined';
+  const I = pct(mean(side.I)), H = pct(mean(side.H)), strong = Math.max(I, H);
+  const type = strong < CONFIG.fewSigns ? 'Few' : I - H >= CONFIG.typeGap ? 'Inattentive' : H - I >= CONFIG.typeGap ? 'Hyperactive' : 'Combined';
+  const total = type === 'Combined' ? Math.round((I + H) / 2) : strong;
   let band = 0; CONFIG.bands.forEach((b, i) => { if (total >= b[1]) band = i; });
   const ax = Object.fromEntries(Object.entries(axis).map(([k, l]) => [k, mean(l)]));
-  return { I, H, total, type, band, level: CONFIG.bands[band][0], ax, order: Object.keys(ax).sort((a, b) => ax[b] - ax[a]) };
+  return { I, H, total, type, band: type === 'Few' ? -1 : band, level: type === 'Few' ? 'Few signs' : CONFIG.bands[band][0], ax, order: Object.keys(ax).sort((a, b) => ax[b] - ax[a]) };
 }
 
 /* ---------- results ---------- */
@@ -456,7 +461,9 @@ const bg = k => `style="background-image:url(${ART[k]})"`;
 const app = t => `<a class="cta" href="${CONFIG.appLink}" target="_blank" rel="noopener">${t}</a>`;
 /* three bullets that match this person's own highest areas */
 const picks = T => { const seen = new Set(); return [...T.shows].sort((a, b) => R.ax[b[1]] - R.ax[a[1]]).filter(s => !seen.has(s[1]) && seen.add(s[1])).slice(0, 3).map(s => s[0]); };
-const meaning = t => `<div class="dict"><h3>${t.toLowerCase()}</h3><small>adj., of a mind</small><p>${TYPES[t].def}</p></div>`;
+const meaning = t => `<div class="dict"><h3>${t === 'Few' ? 'few signs' : t.toLowerCase()}</h3><small>${t === 'Few' ? 'a result, not a verdict' : 'adj., of a mind'}</small><p>${TYPES[t].def}</p></div>`;
+/* what we call the result in emails and exports */
+const typeName = () => R.type === 'Few' ? 'Few signs' : R.type;
 /* The explainer video, or the photo when this type has no video yet. */
 function film() {
   const v = CONFIG.videos[R.type];
@@ -483,24 +490,26 @@ function bindFilm() {
 }
 let R = null;
 function finish() {
-  R = score(); const T = TYPES[R.type], nm = esc(A.name), top = AXES[R.order[0]], col = ['#D7F1FA', '#9BC8D6', '#3CA7C9', '#228AAC'], tint = ['var(--sky)', 'var(--memo)', 'var(--lilac)'];
+  R = score(); const T = TYPES[R.type], few = R.type === 'Few', nm = esc(A.name), top = AXES[R.order[0]], col = ['#D7F1FA', '#9BC8D6', '#3CA7C9', '#228AAC'], tint = ['var(--sky)', 'var(--memo)', 'var(--lilac)'];
   document.body.style.backgroundColor = TINT[0];
-  $('#results').innerHTML = `<div class="rhero"><header class="top">${HEAD}</header><div class="in rgrid"><div><div class="lbl">Your results</div><h1 class="rh" tabindex="-1"><b>${nm}</b>, you're the <em>${R.type} type.</em></h1><a class="golong" href="#offer"><span>See my 3-day plan</span>${svg.down}</a><p class="disc">A self-check, not a diagnosis. Only a clinician can diagnose ADHD.</p></div>
+  $('#results').innerHTML = `<div class="rhero"><header class="top">${HEAD}</header><div class="in rgrid"><div><div class="lbl">Your results</div><h1 class="rh" tabindex="-1"><b>${nm}</b>, ${few ? 'we didn\'t find <em>many signs.</em>' : `you're the <em>${R.type} type.</em>`}</h1><a class="golong" href="${few ? '#means' : '#offer'}"><span>${few ? 'What this means' : 'See my 3-day plan'}</span>${svg.down}</a><p class="disc">A self-check, not a diagnosis. Only a clinician can diagnose ADHD.</p></div>
     <div class="plate" ${bg('hero')}><div class="card score"><div class="r1"><div class="n"><span id="cnt">0</span><small>/100</small></div><span class="level">${R.level}</span></div><div class="bands">${CONFIG.bands.map((b, i) => `<span style="background:${col[i]}"></span>`).join('')}<i class="knob" id="knob" style="left:0"></i></div><div class="bl">${CONFIG.bands.map((b, i) => `<span class="${i === R.band ? 'on' : ''}">${b[0]}</span>`).join('')}</div><hr>
       <div class="bar"><span>Inattentive</span><div><i data-w="${R.I}"></i></div><b>${R.I}%</b></div><div class="bar"><span>Hyperactive</span><div><i data-w="${R.H}"></i></div><b>${R.H}%</b></div></div></div></div></div>
   <div class="in">
+    ${few ? `<div id="means"></div>` + sec('I', 'Your result', `<div class="two"><div><h2 class="h3">What this <em>means.</em></h2><p class="p">Your answers didn't match many common signs of ADHD. It isn't a yes, and it isn't a no. It's one short quiz.</p><ul class="shows"><li>You might be tired, busy or stressed, and that can look similar.</li><li>Signs are easier to miss when life is going well.</li><li>If something keeps getting in your way, it still deserves an answer.</li></ul><p class="note">If you're struggling, trust that more than a score.</p><p style="margin-top:14px"><a class="lk" href="do-i-have-adhd.html">See what a real assessment looks like</a></p></div>${meaning('Few')}</div>`) : `
     ${sec('I', 'Your type', `<div class="two"><div><h2 class="h3">What <em>${R.type}</em> means.</h2><p class="p">${T.line}</p><ul class="shows">${picks(T).map(x => `<li>${x}</li>`).join('')}</ul><p class="note">You're not broken. Your brain just works this way.</p><p style="margin-top:14px"><a class="lk" href="${T.guide}">Read the ${R.type} guide</a></p></div>${meaning(R.type)}</div>`)}
     ${sec('II', 'Your profile', `<div class="two"><div><h2 class="h3">Where it hits <em>hardest.</em></h2><div class="chal"><span>Your toughest area</span><h4>${top.t}</h4><p>${top.p}</p></div></div><div>${radar(R.ax)}</div></div>`)}
     ${sec('III', 'Your strengths', `<div class="two"><div><h2 class="h3">What your brain <em>does well.</em></h2><p class="p">Each tough part comes with an upside.</p></div><div class="papers">${R.order.slice(0, 3).map((k, i) => `<div style="background:${tint[i]}"><h4>${AXES[k].s[0]}</h4><p>${AXES[k].s[1]}</p></div>`).join('')}</div></div>`)}
     ${sec('IV', 'The truth', `<div class="two"><div><h2 class="h3">You were never <em>lazy.</em></h2><p class="p">What people say, and what's closer to the truth.</p></div><div>${[['Lazy?', 'Hard to get going.', 'Dull tasks give you less of a payoff, so starting costs more.'], ['Forgetful?', 'Too much to hold.', 'When your head is full, things fall out. That isn\'t carelessness.'], ['Too much?', 'Turned up loud.', 'Feelings land fast and strong. That isn\'t drama.']].map(x => `<div class="tr"><s>${x[0]}</s><div><h4>${x[1]}</h4><p>${x[2]}</p></div></div>`).join('')}</div></div>`)}
+    `}
   </div>
   <section class="offer" id="offer"><div class="in two"><div><div class="lbl">Your next three days</div><h2 class="h3"><b>${nm}</b>, stop carrying it <em>all in your head.</em></h2><p class="p">Thine listens through your day and writes the notes, so the names, plans and promises are still there when you need them.</p><div class="chips"><span>iPhone</span><span>Apple Watch</span><span>Mac</span></div>
     <div class="ticket"><div class="tk1" ${bg('orange')}><div>3 days</div><em>one small thing at a time</em></div><div class="tk2"><h4>Your plan, with Thine</h4><p>Starts with a free trial. The App Store shows the price before you pay.</p>${app('Start my free trial')}</div></div></div>${film()}</div></section>
   <div class="in" style="padding-top:64px">
-    ${sec('V', 'Your 3-day plan', `<div class="two" style="align-items:start"><h2 class="h3">Small steps. <em>Nothing to memorise.</em></h2><div class="days">${T.plan.map(d => `<div class="day"><b>${d[0]}</b><p>${d[1]}</p></div>`).join('')}</div></div>`)}
-    ${sec('VI', 'Questions', `<div>${[['Is this a diagnosis?', 'No. It\'s a self-check that shows patterns in your answers. If they\'re making life hard, take them to a doctor or psychologist.'], ['Does Thine treat ADHD?', 'No. Thine is a memory app. It keeps track of what was said so you have less to hold in your head.'], ['How long does it take to set up?', 'Download it, turn it on, and carry on with your day. Notes show up after you talk.'], ['What does it cost?', 'There\'s a free trial. The App Store shows the current price before you pay.'], ['What happens to my answers?', LIVE ? 'We keep your name, email, type and score so we can send your results. Your individual answers stay in your browser.' : 'This is a test version. Nothing leaves your browser.']].map(f => `<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('')}</div>`)}
+    ${sec(few ? 'II' : 'V', 'Your 3-day plan', `<div class="two" style="align-items:start"><h2 class="h3">Small steps. <em>Nothing to memorise.</em></h2><div class="days">${T.plan.map(d => `<div class="day"><b>${d[0]}</b><p>${d[1]}</p></div>`).join('')}</div></div>`)}
+    ${sec(few ? 'III' : 'VI', 'Questions', `<div>${[['Is this a diagnosis?', 'No. It\'s a self-check that shows patterns in your answers. If they\'re making life hard, take them to a doctor or psychologist.'], ['Does Thine treat ADHD?', 'No. Thine is a memory app. It keeps track of what was said so you have less to hold in your head.'], ['How long does it take to set up?', 'Download it, turn it on, and carry on with your day. Notes show up after you talk.'], ['What does it cost?', 'There\'s a free trial. The App Store shows the current price before you pay.'], ['What happens to my answers?', LIVE ? 'We keep your name, email, type and score so we can send your results. Your individual answers stay in your browser.' : 'This is a test version. Nothing leaves your browser.']].map(f => `<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('')}</div>`)}
   </div>
-  <section class="close" id="close"><div class="in"><h2 class="h3"><b>${nm}</b>, you've held it together for years. <em>Let something hold it for you.</em></h2>${app('Start Day 1 today')}<p class="fine">Free trial \u00b7 iPhone, Apple Watch and Mac</p>
+  <section class="close" id="close"><div class="in"><h2 class="h3"><b>${nm}</b>, ${few ? 'everyone forgets things. <em>Let something else remember.</em>' : 'you\'ve held it together for years. <em>Let something hold it for you.</em>'}</h2>${app('Start Day 1 today')}<p class="fine">Free trial \u00b7 iPhone, Apple Watch and Mac</p>
     <p class="keep">Keep reading: <a class="lk" href="am-i-lazy-or-do-i-have-adhd.html">Am I lazy or do I have ADHD?</a> \u00b7 <a class="lk" href="do-i-have-adhd.html">Do I have ADHD?</a> \u00b7 <a class="lk" href="can-adults-have-adhd.html">Can adults have ADHD?</a></p>
     <hr><p class="ask">Curious what your friends would get?</p><button class="friend" id="friend"><svg width="26" height="22" viewBox="0 0 26 22" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="9" cy="6" r="4" fill="#F89248"/><circle cx="18.5" cy="7" r="3.2"/><path d="M1.5 21c0-5 3-8 7.5-8s7.5 3 7.5 8M18.5 13c3.8 0 6 2.800 6 7"/></svg>Challenge a friend</button></div></section>
   <footer class="end"><div class="in">A self-check, not a diagnosis.<br><button class="lk" id="again">Retake the quiz</button>${A.email && !LIVE ? ' &nbsp; <button class="lk" id="mailagain">View the results email</button>' : ''}</div></footer>
@@ -521,7 +530,7 @@ async function challenge() {
 /* Sends only name, email, type, score and level. Individual answers never leave the browser. */
 function send() {
   if (!LIVE) return;
-  const d = new FormData(); Object.entries({ EMAIL: A.email, FNAME: A.name, QTYPE: R.type, QSCORE: R.total, QLEVEL: R.level }).forEach(([k, v]) => d.append(k, v));
+  const d = new FormData(); Object.entries({ EMAIL: A.email, FNAME: A.name, QTYPE: typeName(), QSCORE: R.total, QLEVEL: R.level }).forEach(([k, v]) => d.append(k, v));
   fetch(CONFIG.mailchimpAction, { method: 'POST', mode: 'no-cors', body: d }).catch(() => toast('We couldn\'t send your email copy. Your results are all here.'));
 }
 let played = false;
@@ -546,7 +555,7 @@ function dialog(html, title, onclose) {
 function email() {
   const close = dialog(`<p class="tnote">Test mode. Nothing was saved or sent. This is the email that would go to ${esc(A.email)}.</p><div class="mail"><p class="sj">${esc(A.name)}, your quiz results are in</p><div class="fr"><img src="${ART.icon}" alt=""><span><b style="color:var(--ink)">Thine</b><br>to ${esc(A.email)}</span></div>
     <p>Hi ${esc(A.name)},</p><p style="margin-top:10px">Thanks for finishing the quiz. Here's the short version:</p>
-    <div class="mbox"><div class="r"><span>Your type<strong>${R.type}</strong></span><span style="text-align:right">Score<strong>${R.total}/100</strong></span></div><div class="tb"><i style="width:${R.total}%"></i></div><b>${R.level}</b><p style="border-top:1px solid var(--rule);margin-top:10px;padding-top:10px">${TYPES[R.type].mail}</p><button class="dbtn" id="full">See my full results</button></div>
+    <div class="mbox"><div class="r"><span>Your ${R.type === 'Few' ? 'result' : 'type'}<strong>${typeName()}</strong></span><span style="text-align:right">Score<strong>${R.total}/100</strong></span></div><div class="tb"><i style="width:${R.total}%"></i></div><b>${R.level}</b><p style="border-top:1px solid var(--rule);margin-top:10px;padding-top:10px">${TYPES[R.type].mail}</p><button class="dbtn" id="full">See my full results</button></div>
     <p>Got a question? <b>Hit reply.</b> A real person will read it.</p><p style="margin-top:10px"><b>P.S.</b> Day 1 of your 3-day plan: ${TYPES[R.type].plan[0][1]}</p><p class="src" style="border-top:1px solid var(--rule);margin-top:18px;padding-top:12px">A self-check, not a diagnosis. Not the right time? Unsubscribe whenever you like.</p></div>`, 'Preview of the results email', playScore);
   $('#full').onclick = close;
 }
