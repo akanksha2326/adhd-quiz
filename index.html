@@ -357,6 +357,10 @@ body::before{content:"";position:absolute;inset:0 0 auto;height:460px;z-index:-1
 .win{display:block;margin-top:12px;font-family:'Caveat',cursive;font-size:23px;line-height:1.15;color:#55534e}
 .legal{margin-top:8px}.legal .lk{margin:0 8px}
 @media(max-width:400px){.jump .pill{padding:0 18px;font-size:16px;gap:8px}}
+/* phones and tablets: plan button straight under the score, everything a little tighter so it lands on the first screen */
+.jump.mob{display:none}
+@media(max-width:979px){.jump.mob{display:block;margin:20px 0 0}.jump.web{display:none}.rtopsec{padding-top:8px}.rtopsec .eye{margin-bottom:12px;color:#176780}.rtopsec .stagec{margin-top:22px}.rtopsec .hand{margin-top:20px}.resrow .tfilm{margin-top:18px}}
+@media(max-width:600px){.rtopsec .rh{font-size:clamp(31px,9.6vw,42px);padding:0}.rtop{height:64px}.rtopsec .sc{padding:20px 24px 22px}}
 </style>
 </head>
 <body>
@@ -643,8 +647,9 @@ function finish() {
   <section class="s rtopsec"><div class="eye"><span>Your result</span></div><h1 class="rh" tabindex="-1"><b>${nm}</b>, ${few ? 'we didn\'t find <em>many signs.</em>' : `${R.met ? 'you\'re the' : 'you lean towards the'} <em class="mark">${R.type} type.</em>`}</h1>
     <div class="${few ? 'solo' : 'resrow'}"><div class="stagec"><div class="sc"><div class="r1"><div class="n"><span id="cnt">0</span><small>/100</small></div><span class="level">${R.level}</span></div><div class="bands">${CONFIG.bands.map((b, i) => `<span style="background:${col[i]}"></span>`).join('')}<i class="knob" id="knob" style="left:0"></i></div><div class="bl">${CONFIG.bands.map((b, i) => `<span class="${i === R.band ? 'on' : ''}">${b[0]}</span>`).join('')}</div>
       <div class="bar"><span>Inattentive</span><div><i data-w="${R.I}"></i></div><b>${R.I}</b></div><div class="bar"><span>Hyperactive</span><div><i data-w="${R.H}"></i></div><b>${R.H}</b></div></div>
+      <p class="jump mob"><a class="pill" href="#plan">Unlock my 3-day plan<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v12M3 9l5 5 5-5"/></svg></a></p>
       ${few ? '' : `<p class="hand">it was never laziness<svg width="54" height="30" viewBox="0 0 54 30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M52 24C38 28 18 24 4 8M4 8l2 10M4 8l10 1"/></svg></p>`}</div>${few ? '' : `<div class="tfilm">${film(false)}</div>`}</div>
-    <p class="tiny">A self-check, not a diagnosis.</p><p class="jump"><a class="pill" href="#plan">Unlock my 3-day plan<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v12M3 9l5 5 5-5"/></svg></a><span class="win">One small win a day. That's it.</span></p></section>
+    <p class="tiny">A self-check, not a diagnosis.</p><p class="jump web"><a class="pill" href="#plan">Unlock my 3-day plan<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v12M3 9l5 5 5-5"/></svg></a><span class="win">One small win a day. That's it.</span></p></section>
 
   <section class="s alone">${few ? hd('Good to know', 'A full head <em>happens to everyone.</em>', 'You don\'t need a type to want some help.') : hd('You\'re not alone', '<span class="nn">1 in 13</span> US adults <em class="mark">has ADHD.</em>', 'And that\'s only the diagnosed ones. Almost half found out as adults. <small>CDC, 2025</small>')}
     <div class="g3 rv">${[['Exactly what I need as someone with ADHD who frequently forgets things.', 'thine.com'], ['I\'m really impressed how well it helps me cope with ADHD…', 'App Store'], ['I have ADHD… I forget a lot… Now I just turn on Thine when I wake up…', 'App Store']].map((q, i) => `<figure class="reveal" style="--i:${i}"><blockquote>“${q[0]}”</blockquote><figcaption><b>Thine user with ADHD</b> · ${q[1]} review</figcaption></figure>`).join('')}</div></section>
@@ -673,7 +678,7 @@ function finish() {
     <div class="keep reveal"><img class="badge" src="${badge()}" width="200" height="200" alt="Badge: ${typeName()}${few ? '' : ' type'}, Thine ADHD self-check"><div><a class="ghost" href="${badge()}" download="My Thine badge.png">Save my badge</a><button class="ghost" id="friend">Challenge a friend</button></div></div></section></main>
   <footer class="end"><div class="in"><p><a class="lk" href="${few ? 'do-i-have-adhd.html' : T.guide}">${few ? 'Do I have ADHD?' : `Read the ${R.type} guide`}</a> <a class="lk" href="am-i-lazy-or-do-i-have-adhd.html">Am I lazy, or is it ADHD?</a> <button class="lk" id="again">Retake the quiz</button>${A.email && !LIVE ? ' <button class="lk" id="mailagain">View the results email</button>' : ''}</p></div></footer>
   <aside class="sticky" id="sticky" aria-label="Try Thine free for 3 days"><div><span>Less to remember.</span><a class="pill" href="${CONFIG.appLink}" target="_blank" rel="noopener">${svg.apple}<span>Try it free<i> for 3 days</i></span></a></div></aside>`;
-  $('#quiz').hidden = true; $('#strip').hidden = true; $('#results').hidden = false; scrollTo(0, 0);
+  $('#quiz').hidden = true; $('#strip').hidden = true; $('#results').hidden = false; scrollTo(0, 0); stick();
   bindFilm(); $('#friend').onclick = challenge; $$('.copy').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.c); toast('Copied. Paste it into Thine.'); } catch { toast('Press and hold the question to copy it.'); } }); $('#again').onclick = restart; if ($('#mailagain')) $('#mailagain').onclick = email;
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in-view'); io.unobserve(e.target); } }), { threshold: .05 });
   $$('.reveal').forEach(e => io.observe(e));
@@ -701,7 +706,9 @@ function playScore() {
   requestAnimationFrame(f); $('.rh').focus({ preventScroll: true });
 }
 function restart() { for (const k in A) delete A[k]; played = exitShown = false; $('#results').hidden = true; $('#results').innerHTML = ''; $('#quiz').hidden = false; go(0); }
-addEventListener('scroll', () => { const s = $('#sticky'); if (s) s.classList.toggle('show', scrollY > innerHeight * .7); }, { passive: true });
+const small = matchMedia('(max-width:979px)');
+const stick = () => { const s = $('#sticky'); if (s) s.classList.toggle('show', small.matches || scrollY > innerHeight * .7); };
+addEventListener('scroll', stick, { passive: true }); small.addEventListener('change', stick);
 
 /* ---------- dialogs ---------- */
 function dialog(html, title, onclose) {
@@ -723,7 +730,7 @@ async function email() {
   const f = $('.mailf'); f.onload = () => { f.style.height = f.contentDocument.documentElement.scrollHeight + 'px'; }; f.srcdoc = fill(t, fields()).replaceAll('https://akanksha2326.github.io/adhd-quiz/', '');
 }
 document.documentElement.addEventListener('mouseleave', e => {
-  const s = $('#sticky'); if (exitShown || e.clientY > 0 || !s?.classList.contains('show') || $('.dlg')) return; exitShown = true;
+  const s = $('#sticky'); if (exitShown || e.clientY > 0 || !s?.classList.contains('show') || scrollY < innerHeight * .7 || $('.dlg')) return; exitShown = true;
   dialog(`<h3>Before you go</h3><p style="margin-top:12px">Thine is a memory app. It writes down what you say, so you don\'t have to hold it.</p><p style="margin-top:12px"><b>Day 1 takes two minutes.</b> ${PLANS[R.type][0][1]}</p>${app('Start my free trial')}`, 'Before you go');
 });
 let tt; function toast(m) { $('.toast')?.remove(); const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = m; document.body.append(t); clearTimeout(tt); tt = setTimeout(() => t.remove(), 2600); }

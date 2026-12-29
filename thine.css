@@ -328,3 +328,7 @@ body::before{content:"";position:absolute;inset:0 0 auto;height:460px;z-index:-1
 .win{display:block;margin-top:12px;font-family:'Caveat',cursive;font-size:23px;line-height:1.15;color:#55534e}
 .legal{margin-top:8px}.legal .lk{margin:0 8px}
 @media(max-width:400px){.jump .pill{padding:0 18px;font-size:16px;gap:8px}}
+/* phones and tablets: plan button straight under the score, everything a little tighter so it lands on the first screen */
+.jump.mob{display:none}
+@media(max-width:979px){.jump.mob{display:block;margin:20px 0 0}.jump.web{display:none}.rtopsec{padding-top:8px}.rtopsec .eye{margin-bottom:12px;color:#176780}.rtopsec .stagec{margin-top:22px}.rtopsec .hand{margin-top:20px}.resrow .tfilm{margin-top:18px}}
+@media(max-width:600px){.rtopsec .rh{font-size:clamp(31px,9.6vw,42px);padding:0}.rtop{height:64px}.rtopsec .sc{padding:20px 24px 22px}}
